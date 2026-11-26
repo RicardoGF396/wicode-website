@@ -9,8 +9,8 @@ export default function Hero() {
   const mockupRef = useRef<HTMLDivElement>(null);
 
   return (
-    <section id="top" className="px-2 pt-2 sm:px-3 sm:pt-3">
-      <div className="relative isolate mx-auto max-w-[1800px] overflow-hidden rounded-[28px] sm:rounded-[36px] lg:rounded-[40px]">
+    <section id="top" className="-mt-[68px] px-3 sm:-mt-[72px] lg:-mt-[76px]">
+      <div className="relative isolate w-full overflow-hidden rounded-b-[28px] bg-[#100f0e] sm:rounded-b-[32px] lg:rounded-b-[36px]">
         {/* ---- Fondo: cursor grid (superficie) + laser flow + glow azul ---- */}
         <div className="absolute inset-0 overflow-hidden">
           <div className="absolute inset-0 z-0">
@@ -59,14 +59,14 @@ export default function Hero() {
           className="pointer-events-none absolute inset-0 z-10"
         >
           {/* fundido superior ligero para legibilidad del texto */}
-          <div className="absolute inset-x-0 top-0 h-40 bg-gradient-to-b from-background/80 to-transparent" />
+          <div className="absolute inset-x-0 top-0 h-40 bg-gradient-to-b from-[#100f0e]/85 to-transparent" />
           {/* glow azul inferior */}
           <div className="absolute inset-x-0 bottom-0 h-[72%] bg-[radial-gradient(68%_75%_at_50%_112%,color-mix(in_oklab,var(--accent)_42%,transparent),transparent_72%)]" />
           <div className="absolute inset-x-0 bottom-0 h-[40%] bg-[radial-gradient(45%_60%_at_50%_125%,color-mix(in_oklab,var(--accent)_30%,transparent),transparent_70%)]" />
         </div>
 
         {/* ---- Contenido ---- */}
-        <div className="relative z-20 mx-auto max-w-[1240px] px-5 pt-14 sm:pt-16 lg:px-10 lg:pt-16">
+        <div className="relative z-20 mx-auto max-w-[1240px] px-5 pt-28 sm:pt-32 lg:px-10 lg:pt-36">
           {/* Bloque de texto: centrado en móvil, alineado a la izquierda en desktop */}
           <div className="flex flex-col items-center text-center lg:max-w-[640px] lg:items-start lg:text-left">
           {/* Badge */}
@@ -107,7 +107,7 @@ export default function Hero() {
           {/* CTAs */}
           <div className="mt-7 flex flex-wrap items-center justify-center gap-3 animate-appear lg:justify-start [animation-delay:360ms]">
             <a
-              href="#diag"
+              href="#agenda"
               className="group inline-flex h-12 items-center justify-center gap-2 rounded-full border border-black/[0.06] bg-white px-6 text-[15px] leading-none font-medium text-[#0c0c0d] shadow-[0_10px_30px_-12px_rgb(0_0_0/0.6)] transition-[background-color,scale] duration-200 hover:bg-white/85 active:scale-[0.98]"
             >
               Haz tu diagnóstico
@@ -135,7 +135,7 @@ export default function Hero() {
           {/* Mockup con marco "glass" (superficie donde cae el beam) */}
           <div
             ref={mockupRef}
-            className="relative mt-10 w-full animate-appear rounded-[26px] border border-white/[0.12] bg-white/[0.05] p-2 shadow-[0_-8px_44px_-18px_rgba(0,0,0,0.55)] backdrop-blur-md before:pointer-events-none before:absolute before:inset-0 before:rounded-[inherit] before:bg-gradient-to-b before:from-white/[0.1] before:to-transparent before:content-[''] [animation-delay:480ms] sm:mt-11 sm:rounded-[30px] sm:p-3 lg:mt-12"
+            className="relative mt-10 w-full animate-appear rounded-t-[26px] border border-b-0 border-white/[0.12] bg-white/[0.05] px-2 pt-2 shadow-[0_-8px_44px_-18px_rgba(0,0,0,0.55)] backdrop-blur-md before:pointer-events-none before:absolute before:inset-0 before:rounded-[inherit] before:bg-gradient-to-b before:from-white/[0.1] before:to-transparent before:content-[''] [animation-delay:480ms] sm:mt-11 sm:rounded-t-[30px] sm:px-3 sm:pt-3 lg:mt-12"
           >
             <AppMockup />
           </div>

@@ -18,7 +18,7 @@ function Avatar({
 
 export default function AppMockup() {
   return (
-    <div className="relative w-full overflow-hidden rounded-[18px] border border-white/[0.06] bg-[#121211]">
+    <div className="relative w-full overflow-hidden rounded-t-[18px] border border-b-0 border-white/[0.06] bg-[#121211]">
       {/* window chrome */}
       <div className="flex items-center gap-1.5 border-b border-white/[0.06] px-4 py-3">
         <span className="size-2.5 rounded-full bg-white/15" />
@@ -107,7 +107,7 @@ export default function AppMockup() {
           </nav>
 
           <div className="mt-1">
-            <p className="px-2.5 pb-1 text-[11px] font-medium tracking-wide text-white/30 uppercase">
+            <p className="px-2.5 pb-1 text-[11px] font-medium text-white/30 uppercase">
               Channels
             </p>
             {["launch-plan", "design", "general", "random"].map((c, i) => (
@@ -239,7 +239,7 @@ export default function AppMockup() {
             </svg>
           </div>
           <div>
-            <p className="text-[11px] font-medium tracking-wide text-white/30 uppercase">
+            <p className="text-[11px] font-medium text-white/30 uppercase">
               About
             </p>
             <p className="mt-1.5 text-sm leading-relaxed text-white/60">
@@ -247,7 +247,7 @@ export default function AppMockup() {
             </p>
           </div>
           <div>
-            <p className="text-[11px] font-medium tracking-wide text-white/30 uppercase">
+            <p className="text-[11px] font-medium text-white/30 uppercase">
               Pinned
             </p>
             <div className="mt-2 flex flex-col gap-2">

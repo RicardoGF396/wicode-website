@@ -1,8 +1,9 @@
 import WicodeLogo from "./WicodeLogo";
+import { site } from "@/lib/site";
 
 const LINKS = [
   { label: "Servicios", href: "#servicios" },
-  { label: "IA", href: "#ia" },
+  { label: "Casos", href: "#casos" },
   { label: "Cómo trabajamos", href: "#como" },
   { label: "The wicode Lab", href: "#lab" },
 ];
@@ -47,7 +48,7 @@ export default function Navbar() {
               Calculadora
             </a>
             <a
-              href="#diag"
+              href={site.agendaUrl}
               className="flex h-10 items-center rounded-full bg-white px-4.5 text-sm leading-none font-medium whitespace-nowrap text-[#0c0c0d] transition-[background-color,scale] duration-200 hover:bg-white/85 active:scale-[0.97] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
             >
               Agenda tu cita
