@@ -9,6 +9,7 @@
     "lint": "eslint"
   },
   "dependencies": {
+    "@calcom/embed-react": "^1.5.3",
     "@dicebear/collection": "^9.4.2",
     "@dicebear/core": "^9.4.3",
     "framer-motion": "^14.14.0",

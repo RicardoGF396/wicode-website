@@ -1,9 +1,14 @@
+import type { CSSProperties } from "react";
 import SectionHeader from "./SectionHeader";
 import Reveal from "./Reveal";
+import ReflectiveCard from "./ReflectiveCard";
 import { WaitlistForm } from "./forms";
 import { CheckIcon, Container, Tag } from "./ui";
 
 /* 9.7 Membresía wicode · Fase 1: adelanto con lista de espera.
+   Izquierda: titular, qué incluye y el registro (solo correo).
+   Derecha: la "tarjeta de miembro", una ReflectiveCard (reactbits.dev):
+   placa metálica con reflejos en WebGL que se inclina con el puntero.
    PENDIENTE: nombre público y precio de lanzamiento (no se muestra ninguno). */
 
 const PARA_QUIEN = [
@@ -13,21 +18,28 @@ const PARA_QUIEN = [
   "La misma metodología que usamos en wicode, paso a paso",
 ];
 
+/* Ajuste de la tarjeta a la paleta del sitio (negro cálido en vez del
+   gris violáceo del tema por defecto). */
+const CARD_THEME = {
+  "--rc-base": "#151514",
+  "--rc-tile": "linear-gradient(180deg, #2a2a28 0%, #1c1c1b 100%)",
+} as CSSProperties;
+
 export default function Membresia() {
   return (
     <section id="membresia" className="relative scroll-mt-24 border-t border-white/[0.06] py-20 sm:py-24 lg:py-32">
       <Container>
         <div className="relative overflow-hidden rounded-[32px] border border-white/[0.1] bg-[#100f0e] p-7 sm:p-10 lg:p-14">
-          <div className="grid gap-10 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] lg:gap-16">
+          <div className="grid gap-12 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)] lg:items-center lg:gap-16">
+            {/* Izquierda: texto + registro */}
             <div>
               <div className="mb-6 flex items-center gap-2">
-                <Tag tone="accent">próximamente</Tag>
-                <Tag>fase 2</Tag>
+                <Tag tone="accent">Próximamente</Tag>
               </div>
               <SectionHeader
                 number="09"
                 eyebrow="Membresía wicode"
-                title="Orden por dentro, con IA, como lo hacemos en wicode."
+                title="Orden por dentro, con IA, como lo hacemos en Wicode."
                 description="Una membresía para que tu empresa ponga orden sin contratar un equipo nuevo: marketing, sistemas conectados y campañas con IA, con una metodología clara."
               />
               <ul className="mt-8 flex flex-col gap-3">
@@ -38,26 +50,42 @@ export default function Membresia() {
                   </li>
                 ))}
               </ul>
-            </div>
 
-            <Reveal delay={140} className="lg:self-end">
-              <div className="rounded-[24px] border border-white/[0.1] bg-[#121211] p-6 sm:p-8">
+              <Reveal delay={100} className="mt-10 max-w-[34rem]">
                 <p className="text-sm text-white/45">
-                  lista de espera
+                  Lista de espera · solo tu correo
                 </p>
-                <h3 className="font-display mt-3 text-2xl font-medium tracking-[-0.025em]">
-                  Sé de los primeros en entrar.
-                </h3>
-                <p className="mt-2 text-sm leading-relaxed text-white/55">
+                <div className="mt-3">
+                  <WaitlistForm
+                    cta="Apuntarme"
+                    withName={false}
+                    doneTitle="Estás en la lista."
+                  />
+                </div>
+                <p className="mt-3 text-xs text-white/35">
                   Te avisamos cuando abramos y te contamos el precio de
                   lanzamiento antes que a nadie.
                 </p>
-                <div className="mt-6">
-                  <WaitlistForm cta="Apuntarme" />
-                </div>
-                <p className="mt-4 text-xs text-white/30">
-                  precio de lanzamiento por definir
-                </p>
+              </Reveal>
+            </div>
+
+            {/* Derecha: tarjeta de miembro */}
+            <Reveal delay={160} className="flex justify-center lg:justify-end">
+              <div className="w-full max-w-[380px]">
+                <ReflectiveCard
+                  width="100%"
+                  height={460}
+                  radius={28}
+                  theme="dark"
+                  style={CARD_THEME}
+                  badge="Wicode"
+                  status="Lista de espera"
+                  statusColor="#5c9dff"
+                  name="Membresía Wicode"
+                  role="Acceso a la fase 2"
+                  idLabel="No. de miembro"
+                  idValue="WC · 0001"
+                />
               </div>
             </Reveal>
           </div>

@@ -1,9 +1,9 @@
 import Reveal from "./Reveal";
 import WicodeLogo from "./WicodeLogo";
 import Year from "./Year";
-import { ContactForm } from "./forms";
-import { Container, Tag } from "./ui";
-import { site, whatsappHref } from "@/lib/site";
+import AgendaCTA from "./AgendaCTA";
+import { Container } from "./ui";
+import { site } from "@/lib/site";
 
 /* Cierre: bloque grande de contacto + "Let's do it better" + logo a todo lo
    ancho + pie con legales y redes. */
@@ -20,58 +20,8 @@ const NAV = [
 export default function Cierre() {
   return (
     <footer className="relative border-t border-white/[0.06]">
-      {/* ---- Contacto / agenda ---- */}
-      <section id="agenda" className="scroll-mt-24 py-20 sm:py-24 lg:py-32">
-        <Container>
-          <div className="grid gap-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] lg:gap-16">
-            <Reveal>
-              <p className="text-[15px] font-medium text-white/45">Agenda tu cita 1</p>
-              <h2 className="font-display mt-4 text-[clamp(2.4rem,5.5vw,4.5rem)] leading-[1.02] font-medium tracking-[-0.04em] text-balance">
-                ¿Hablamos de tu caos?
-              </h2>
-              <p className="mt-5 max-w-[34rem] text-lg leading-relaxed text-white/55">
-                Cuéntanos qué te quita el sueño. En una llamada te decimos por
-                dónde empezar y qué no hace falta construir.
-              </p>
-
-              <div className="mt-8 flex flex-col gap-3">
-                <a
-                  href={whatsappHref}
-                  target={site.whatsapp ? "_blank" : undefined}
-                  rel={site.whatsapp ? "noreferrer noopener" : undefined}
-                  className="group flex items-center justify-between rounded-2xl border border-white/[0.08] bg-[#121211] px-5 py-4 transition-colors hover:border-white/[0.16]"
-                >
-                  <div>
-                    <p className="font-medium">WhatsApp Business</p>
-                    <p className="text-sm text-white/45">
-                      {site.whatsapp ? "Respondemos en horario de oficina" : "número por confirmar"}
-                    </p>
-                  </div>
-                  <span className="grid size-9 place-items-center rounded-full bg-[#25D366] text-[#062b14]">
-                    <svg viewBox="0 0 24 24" className="size-4" aria-hidden>
-                      <path d="M5 12h14m-6-6 6 6-6 6" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-                    </svg>
-                  </span>
-                </a>
-                <div className="rounded-2xl border border-white/[0.08] bg-[#121211] px-5 py-4">
-                  <p className="font-medium">Oficina</p>
-                  <p className="text-sm text-white/45">{site.address}</p>
-                </div>
-              </div>
-            </Reveal>
-
-            <Reveal delay={120}>
-              <div className="rounded-[28px] border border-white/[0.1] bg-[#100f0e] p-6 sm:p-8">
-                <div className="mb-6 flex items-center justify-between">
-                  <p className="font-medium">Escríbenos</p>
-                  <Tag>respuesta en 1 día hábil</Tag>
-                </div>
-                <ContactForm />
-              </div>
-            </Reveal>
-          </div>
-        </Container>
-      </section>
+      {/* ---- Contacto / agenda (CTA) ---- */}
+      <AgendaCTA />
 
       {/* ---- Let's do it better + logo a todo lo ancho ---- */}
       <div className="border-t border-white/[0.06]">
