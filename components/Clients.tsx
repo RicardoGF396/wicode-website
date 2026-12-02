@@ -43,7 +43,7 @@ export default function Clients() {
           {/* Texto izquierdo */}
           <div className="lg:w-[260px] lg:shrink-0">
             <p className="font-display text-3xl leading-[1.05] font-medium tracking-[-0.03em] text-balance sm:text-[2.35rem]">
-              <span className="text-accent">+100</span> clientes
+              <span className="text-accent">+40</span> negocios
             </p>
             <p className="mt-1.5 text-lg leading-snug text-white/55">
               confían en nosotros

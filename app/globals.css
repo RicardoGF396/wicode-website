@@ -25,6 +25,7 @@
 
   --font-sans: var(--font-inter);
   --font-display: var(--font-inter);
+  --font-mono: var(--font-geist-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
 }
 
 html {

@@ -23,7 +23,7 @@ export default function TopBar() {
         </span>
 
         <a
-          href="#calc"
+          href="/#calc"
           className="group inline-flex items-center gap-1.5 rounded-full bg-white/[0.06] py-1 pr-2 pl-3 text-xs font-medium text-white ring-1 ring-white/15 transition-colors hover:bg-white/[0.1]"
         >
           Calcular

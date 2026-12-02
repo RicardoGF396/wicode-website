@@ -81,12 +81,18 @@ export default function Servicios() {
   return (
     <section id="servicios" className="relative scroll-mt-24 border-t border-white/[0.06] py-20 sm:py-24 lg:py-32">
       <Container className="relative z-10">
-        <SectionHeader
-          number="04"
-          eyebrow="Qué hacemos"
-          title="Cuatro formas de poner orden."
-          description="Todas parten del mismo lugar: entender cómo opera tu negocio hoy. Después construimos solo lo que hace falta."
-        />
+        <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
+          <SectionHeader
+            number="04"
+            eyebrow="Qué hacemos"
+            title="Cuatro formas de poner orden."
+            description="Todas parten del mismo lugar: entender cómo opera tu negocio hoy. Después construimos solo lo que hace falta."
+          />
+          <a href="/servicios" className="inline-flex items-center gap-1.5 text-sm font-medium text-white/70 transition-colors hover:text-white">
+            Todos los servicios, incluida IA
+            <ArrowIcon className="size-4" />
+          </a>
+        </div>
 
         <CardStack
           className="mt-12 lg:mt-14"

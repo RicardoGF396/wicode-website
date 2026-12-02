@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import SectionHeader from "./SectionHeader";
 import Reveal from "./Reveal";
 import ScrubField from "./ScrubField";
@@ -83,7 +83,12 @@ async function drawLogo(ctx: CanvasRenderingContext2D, x: number, y: number, wid
   ctx.drawImage(img, x, y, width, width * WICODE_LOGO_RATIO);
 }
 
-export default function Calculadora() {
+export default function Calculadora({
+  extra,
+}: {
+  /** Bloque opcional bajo los botones (p. ej. "Recibe tu resultado por correo" en /calculadora). */
+  extra?: (v: { preset: string; personas: number; horas: number; costo: number }) => ReactNode;
+} = {}) {
   const [preset, setPreset] = useState<PresetKey>("comercio");
   const [personas, setPersonas] = useState(12);
   const [horas, setHoras] = useState(5);
@@ -402,7 +407,10 @@ export default function Calculadora() {
             </p>
 
             <div className="mt-8 flex flex-wrap gap-3">
-              <a href={site.agendaUrl} className={btnPrimary}>
+              <a
+                href={`${site.agendaUrl}?origen=calc&preset=${preset}&personas=${personas}&horas=${horas}&costo=${costo}`}
+                className={btnPrimary}
+              >
                 Ordena esas horas
                 <ArrowIcon className="size-4 transition-transform group-hover:translate-x-0.5" />
               </a>
@@ -415,6 +423,7 @@ export default function Calculadora() {
                 {sharing ? "Preparando…" : "Compartir resultado"}
               </button>
             </div>
+            {extra?.({ preset, personas, horas, costo })}
           </div>
         </Reveal>
       </Container>

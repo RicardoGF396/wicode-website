@@ -1,15 +1,16 @@
 import Reveal from "./Reveal";
 
-/* Encabezado de sección: etiqueta corta, titular Inter Display y bajada.
-   Sin adornos (ni líneas, ni numeración): la jerarquía la da la tipografía. */
+/* Encabezado de sección: numeración editorial en mono (acento "tipo IA"),
+   etiqueta corta, titular Inter Display y bajada. */
 export default function SectionHeader({
+  number,
   eyebrow,
   title,
   description,
   align = "left",
   className = "",
 }: {
-  /** se acepta por compatibilidad; ya no se muestra */
+  /** numeración editorial, en mono */
   number?: string;
   eyebrow?: string;
   title: React.ReactNode;
@@ -22,8 +23,11 @@ export default function SectionHeader({
     <Reveal
       className={`flex flex-col ${center ? "items-center text-center" : "items-start text-left"} ${className}`}
     >
-      {eyebrow && (
-        <p className="text-[15px] font-medium text-white/45">{eyebrow}</p>
+      {(eyebrow || number) && (
+        <p className="flex items-center gap-3 text-[15px] font-medium text-white/45">
+          {number && <span className="font-mono text-xs tracking-[0.18em] text-accent">{number}</span>}
+          {eyebrow}
+        </p>
       )}
       <h2 className="font-display mt-3 max-w-[22ch] text-[clamp(2rem,4.4vw,3.6rem)] leading-[1.05] font-medium tracking-[-0.035em] text-balance">
         {title}

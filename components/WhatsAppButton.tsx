@@ -1,9 +1,15 @@
+"use client";
+
+import { usePathname } from "next/navigation";
 import { site, whatsappHref } from "@/lib/site";
 
 /* WhatsApp Business central, visible en todo el sitio (brief 9.5).
    Mientras no haya número, lleva al bloque de contacto. */
 export default function WhatsAppButton() {
+  const pathname = usePathname();
   const external = Boolean(site.whatsapp);
+  /* En el Diagnóstico el botón taparía "Continuar"; ahí el humano se ofrece arriba. */
+  if (pathname?.startsWith("/diagnostico")) return null;
   return (
     <a
       href={whatsappHref}

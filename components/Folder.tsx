@@ -303,6 +303,22 @@ const useIsomorphicLayoutEffect = typeof window === 'undefined' ? useEffect : us
 
 const clamp = (value: number, min: number, max: number) => Math.min(max, Math.max(min, value));
 
+/* Colores hex y rgb() se resuelven sin DOM, para que el servidor y el
+   navegador produzcan las mismas variables CSS (evita el aviso de hidratación);
+   el canvas queda solo como respaldo para otros formatos (nombres, oklch…). */
+const parseStaticColor = (value: string): Rgb | null => {
+  const v = value.trim().toLowerCase();
+  const hex = /^#([0-9a-f]{3,4}|[0-9a-f]{6}|[0-9a-f]{8})$/.exec(v);
+  if (hex) {
+    let h = hex[1];
+    if (h.length <= 4) h = h.split("").map(ch => ch + ch).join("");
+    return [0, 2, 4].map(i => parseInt(h.slice(i, i + 2), 16)) as Rgb;
+  }
+  const rgb = /^rgba?\(\s*(\d+(?:\.\d+)?)\s*[, ]\s*(\d+(?:\.\d+)?)\s*[, ]\s*(\d+(?:\.\d+)?)/.exec(v);
+  if (rgb) return [1, 2, 3].map(i => clamp(Math.round(Number(rgb[i])), 0, 255)) as Rgb;
+  return null;
+};
+
 const parseColor = (() => {
   let context: CanvasRenderingContext2D | null = null;
   const cache = new Map<string, Rgb>();
@@ -310,8 +326,9 @@ const parseColor = (() => {
     const key = String(value);
     const cached = cache.get(key);
     if (cached) return cached;
-    let rgb: Rgb = [61, 139, 255];
-    if (typeof document !== 'undefined') {
+    const fixed = parseStaticColor(key);
+    let rgb: Rgb = fixed ?? [61, 139, 255];
+    if (!fixed && typeof document !== 'undefined') {
       context ??= document.createElement('canvas').getContext('2d', { willReadFrequently: true });
       if (context) {
         context.clearRect(0, 0, 1, 1);
@@ -2236,7 +2253,7 @@ const Folder = ({
     '--folder-doc-h': `${g.docH}px`,
     '--folder-frost': `${(1.5 + clamp(frost, 0, 1) * 10) * scale}px`,
     '--folder-depth': `${settingsRef.current.depth}px`,
-    '--folder-scale': scale,
+    '--folder-scale': String(scale),
     width: 'var(--folder-w)',
     height: 'calc(var(--folder-tab-h) + var(--folder-h))',
     ...style

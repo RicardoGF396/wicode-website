@@ -9,12 +9,14 @@ import { site } from "@/lib/site";
    ancho + pie con legales y redes. */
 
 const NAV = [
-  { label: "Calculadora", href: "#calc" },
-  { label: "Servicios", href: "#servicios" },
-  { label: "Cómo trabajamos", href: "#como" },
-  { label: "Casos", href: "#casos" },
-  { label: "The wicode Lab", href: "#lab" },
-  { label: "Membresía", href: "#membresia" },
+  { label: "Calculadora", href: "/calculadora" },
+  { label: "Servicios", href: "/servicios" },
+  { label: "Cómo trabajamos", href: "/como-trabajamos" },
+  { label: "Casos", href: "/casos" },
+  { label: "Nosotros", href: "/nosotros" },
+  { label: "The wicode Lab", href: "/#lab" },
+  { label: "Centro de atención", href: "/centro-de-atencion" },
+  { label: "Membresía", href: "/membresia" },
 ];
 
 export default function Cierre() {
@@ -58,8 +60,8 @@ export default function Cierre() {
             © <Year /> wicode. Todos los derechos reservados.
           </p>
           <div className="flex gap-4">
-            <a href="#" className="transition-colors hover:text-white/70">Aviso de privacidad</a>
-            <a href="#" className="transition-colors hover:text-white/70">Términos</a>
+            <a href="/aviso-de-privacidad" className="transition-colors hover:text-white/70">Aviso de privacidad</a>
+            <a href="/terminos" className="transition-colors hover:text-white/70">Términos</a>
           </div>
         </div>
       </Container>

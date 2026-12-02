@@ -1181,6 +1181,7 @@ const ReflectiveCard = ({
                       {badge}
                     </span>
                   )}
+                  {badge && status && <span className="sr-only"> · </span>}
                   {status && (
                     <span className="ml-auto inline-flex items-center gap-2 [color:var(--rc-muted)]">
                       <span className="h-1.5 w-1.5 rounded-full [background:var(--rc-status)]" />

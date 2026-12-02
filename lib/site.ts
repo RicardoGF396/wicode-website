@@ -22,8 +22,9 @@ export const site = {
      Ej: "wicode/llamada". PENDIENTE. */
   calLink: "",
 
-  /* Enlace de respaldo si aún no hay Cal.com. */
-  agendaUrl: "#agenda",
+  /* A dónde llevan todos los CTAs de agenda ("Agenda tu cita", "Haz tu
+     diagnóstico", "Cuéntanos tu caso"…): el Diagnóstico por pasos. */
+  agendaUrl: "/diagnostico",
 
   /* PENDIENTE: enlaces oficiales de redes. */
   social: {
@@ -32,6 +33,9 @@ export const site = {
     linkedin: "#",
   },
 } as const;
+
+/* URL pública (canonical, sitemap, Open Graph). */
+export const siteUrl = (process.env.NEXT_PUBLIC_SITE_URL ?? "https://wicode.com.mx").replace(/\/$/, "");
 
 const whatsapp: string = site.whatsapp;
 const phone: string = site.phone;

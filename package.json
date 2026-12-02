@@ -12,6 +12,8 @@
     "@calcom/embed-react": "^1.5.3",
     "@dicebear/collection": "^9.4.2",
     "@dicebear/core": "^9.4.3",
+    "ai": "^7.0.187",
+    "border-beam": "^1.4.1",
     "framer-motion": "^14.14.0",
     "next": "16.4.6",
     "react": "19.3.0",

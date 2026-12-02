@@ -4,6 +4,7 @@ import { useRef } from "react";
 import CursorGrid from "./CursorGrid";
 import LaserFlow from "./LaserFlow";
 import AppMockup from "./AppMockup";
+import CaosOrden from "./CaosOrden";
 
 export default function Hero() {
   const mockupRef = useRef<HTMLDivElement>(null);
@@ -107,7 +108,7 @@ export default function Hero() {
           {/* CTAs */}
           <div className="mt-7 flex flex-wrap items-center justify-center gap-3 animate-appear lg:justify-start [animation-delay:360ms]">
             <a
-              href="#agenda"
+              href="/diagnostico"
               className="group inline-flex h-12 items-center justify-center gap-2 rounded-full border border-black/[0.06] bg-white px-6 text-[15px] leading-none font-medium text-[#0c0c0d] shadow-[0_10px_30px_-12px_rgb(0_0_0/0.6)] transition-[background-color,scale] duration-200 hover:bg-white/85 active:scale-[0.98]"
             >
               Haz tu diagnóstico
@@ -123,10 +124,10 @@ export default function Hero() {
               </svg>
             </a>
             <a
-              href="#servicios"
+              href="#calc"
               className="inline-flex h-12 items-center justify-center gap-2 rounded-full border border-white/20 px-6 text-[15px] leading-none font-medium text-white/90 transition-colors duration-200 hover:border-white/40 hover:text-white"
             >
-              Ver servicios
+              Calcula tu costo del desorden
             </a>
           </div>
 
@@ -137,7 +138,9 @@ export default function Hero() {
             ref={mockupRef}
             className="relative mt-10 w-full animate-appear rounded-t-[26px] border border-b-0 border-white/[0.12] bg-white/[0.05] px-2 pt-2 shadow-[0_-8px_44px_-18px_rgba(0,0,0,0.55)] backdrop-blur-md before:pointer-events-none before:absolute before:inset-0 before:rounded-[inherit] before:bg-gradient-to-b before:from-white/[0.1] before:to-transparent before:content-[''] [animation-delay:480ms] sm:mt-11 sm:rounded-t-[30px] sm:px-3 sm:pt-3 lg:mt-12"
           >
-            <AppMockup />
+            <CaosOrden>
+              <AppMockup />
+            </CaosOrden>
           </div>
         </div>
       </div>

@@ -39,7 +39,7 @@ export default function Membresia() {
               <SectionHeader
                 number="09"
                 eyebrow="Membresía wicode"
-                title="Orden por dentro, con IA, como lo hacemos en Wicode."
+                title="Orden por dentro, con IA, como lo hacemos en wicode."
                 description="Una membresía para que tu empresa ponga orden sin contratar un equipo nuevo: marketing, sistemas conectados y campañas con IA, con una metodología clara."
               />
               <ul className="mt-8 flex flex-col gap-3">
@@ -57,6 +57,7 @@ export default function Membresia() {
                 </p>
                 <div className="mt-3">
                   <WaitlistForm
+                    list="membresia"
                     cta="Apuntarme"
                     withName={false}
                     doneTitle="Estás en la lista."
@@ -78,10 +79,10 @@ export default function Membresia() {
                   radius={28}
                   theme="dark"
                   style={CARD_THEME}
-                  badge="Wicode"
+                  badge="wicode"
                   status="Lista de espera"
                   statusColor="#5c9dff"
-                  name="Membresía Wicode"
+                  name="Membresía wicode"
                   role="Acceso a la fase 2"
                   idLabel="No. de miembro"
                   idValue="WC · 0001"
