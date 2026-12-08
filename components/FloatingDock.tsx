@@ -13,7 +13,7 @@ export default function FloatingDock() {
   if (pathname?.startsWith("/diagnostico")) return null;
   const external = Boolean(site.whatsapp);
   return (
-    <div className="pointer-events-none fixed inset-x-0 bottom-0 z-50 flex items-end justify-between gap-2 border-t border-white/[0.08] bg-background/90 px-3 py-3 backdrop-blur-md sm:inset-x-auto sm:right-6 sm:bottom-6 sm:justify-end sm:border-0 sm:bg-transparent sm:p-0 sm:backdrop-blur-none">
+    <div className="pointer-events-none fixed inset-x-0 bottom-0 z-50 flex flex-col items-end justify-between gap-2 border-t border-white/[0.08] bg-background/90 px-3 py-3 backdrop-blur-md sm:inset-x-auto sm:right-6 sm:bottom-6 sm:justify-end sm:border-0 sm:bg-transparent sm:p-0 sm:backdrop-blur-none">
       <a
         href={whatsappHref}
         target={external ? "_blank" : undefined}

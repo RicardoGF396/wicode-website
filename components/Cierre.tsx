@@ -14,9 +14,10 @@ const NAV = [
   { label: "Cómo trabajamos", href: "/como-trabajamos" },
   { label: "Casos", href: "/casos" },
   { label: "Nosotros", href: "/nosotros" },
-  { label: "The wicode Lab", href: "/#lab" },
+  { label: "The wicode Lab", href: "/lab" },
   { label: "Centro de atención", href: "/centro-de-atencion" },
   { label: "Membresía", href: "/membresia" },
+  { label: "Glosario", href: "/glosario" },
 ];
 
 export default function Cierre() {

@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import Reveal from "./Reveal";
+import SectionHeader from "./SectionHeader";
 import { Container } from "./ui";
 
 /* "Opiniones": testimonios con un testimonio grande activo a la izquierda y la
@@ -125,22 +126,11 @@ export default function Opiniones() {
       className="relative scroll-mt-24 border-t border-white/[0.06] py-20 sm:py-24 lg:py-32"
     >
       <Container>
-        {/* encabezado: titular a la izquierda, bajada a la derecha */}
-        <div className="grid gap-6 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:items-end lg:gap-x-16">
-          <Reveal>
-            <p className="text-[15px] font-medium text-white/45">Opiniones</p>
-            <h2 className="font-display mt-3 text-[clamp(2rem,4.4vw,3.6rem)] leading-[1.05] font-medium tracking-[-0.035em] text-balance">
-              Lo que cambia cuando el negocio por fin está en orden.
-            </h2>
-          </Reveal>
-          <Reveal>
-            <p className="max-w-[440px] text-[clamp(1rem,1.2vw,1.125rem)] leading-relaxed text-white/55 text-pretty lg:pb-1.5">
-              Dueños y encargados de ferreterías, distribuidoras, talleres y
-              despachos nos cuentan cómo cambió su día a día al dejar el caos y
-              ordenar su operación.
-            </p>
-          </Reveal>
-        </div>
+        <SectionHeader
+          eyebrow="Opiniones"
+          title="Lo que cambia cuando el negocio por fin está en orden."
+          description="Dueños y encargados de ferreterías, distribuidoras, talleres y despachos nos cuentan cómo cambió su día a día al dejar el caos y ordenar su operación."
+        />
 
         {/* testimonio activo + lista de autores */}
         <div

@@ -19,6 +19,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { path: "/lab", priority: 0.7 },
     ...ARTICULOS.map((a) => ({ path: `/lab/${a.slug}`, priority: 0.6 })),
     { path: "/centro-de-atencion", priority: 0.5 },
+    { path: "/glosario", priority: 0.5 },
     { path: "/aviso-de-privacidad", priority: 0.2 },
     { path: "/terminos", priority: 0.2 },
   ];

@@ -2,7 +2,7 @@
 
 import { useState, type FormEvent } from "react";
 import { BeamInput, BeamTextarea } from "./BeamField";
-import { ArrowIcon, CheckIcon, btnPrimary } from "./ui";
+import { ArrowIcon, AvisoPrivacidad, CheckIcon, btnPrimary } from "./ui";
 import { getAttribution } from "@/lib/tracking";
 
 /* Formulario del Centro de atención: clasifica la petición (error · cambio ·
@@ -121,6 +121,7 @@ export default function SoporteForm() {
           </p>
         )}
       </div>
+      <AvisoPrivacidad />
     </form>
   );
 }

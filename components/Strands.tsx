@@ -68,6 +68,8 @@ interface StrandsConfig {
 }
 
 const MAX_COLORS = 8;
+/* ~60 fps: a 60 Hz cada cuadro (16.7 ms) pasa; a 120 Hz se dibuja uno de cada dos. */
+const MIN_FRAME_MS = 15;
 const ROLES = 7;
 
 const VERT = `#version 300 es
@@ -608,6 +610,11 @@ export default function Strands({
 
     const frame = (now: number) => {
       st.raf = 0;
+      // Tope de ~60 fps: a 120 Hz se salta uno de cada dos cuadros.
+      if (st.last && now - st.last < MIN_FRAME_MS) {
+        if (st.visible && !document.hidden && !st.lost) st.raf = requestAnimationFrame(frame);
+        return;
+      }
       const p = propsRef.current;
       const dt = st.last ? clamp((now - st.last) / 1000, 0, 0.05) : 0;
       st.last = now;

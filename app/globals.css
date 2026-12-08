@@ -292,6 +292,95 @@ body {
   }
 }
 
+/* Anillo de wi en la cápsula flotante: respira con transform/opacity
+   (lo anima el compositor, sin canvas ni JavaScript). */
+@keyframes wi-breathe {
+  0%,
+  100% {
+    transform: scale(0.9);
+    opacity: 0.75;
+  }
+  50% {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+.wi-breathe {
+  animation: wi-breathe 3.2s ease-in-out infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .wi-breathe {
+    animation: none;
+  }
+}
+
+/* ---------- Modo caos / modo orden (brief §9.3) ----------
+   <html data-modo="caos"> tuerce textos y tarjetas de cualquier página.
+   Se usan `rotate` y desplazamientos relativos (no `transform` ni
+   `translate`) para no pisar las animaciones y utilidades que ya existen.
+   Las transiciones solo están activas mientras dura el cambio
+   (data-modo-trans), así regresan al orden con animación. */
+:root[data-modo-trans] main :is(h1, h2, h3, p, li, dt, dd, blockquote, article, a, img, video):not(.absolute, .fixed, .sticky) {
+  transition:
+    rotate 0.7s cubic-bezier(0.22, 1, 0.36, 1),
+    left 0.7s cubic-bezier(0.22, 1, 0.36, 1),
+    top 0.7s cubic-bezier(0.22, 1, 0.36, 1),
+    filter 0.7s ease;
+}
+
+:root[data-modo="caos"] main :is(h1, h2, h3, p, li, dt, dd, blockquote):not(.absolute, .fixed, .sticky) {
+  position: relative;
+}
+:root[data-modo="caos"] main :is(h1, h2):not(.absolute, .fixed, .sticky) {
+  rotate: -2.4deg;
+  left: 14px;
+}
+:root[data-modo="caos"] main section:nth-of-type(even) :is(h1, h2):not(.absolute, .fixed, .sticky) {
+  rotate: 1.8deg;
+  left: -12px;
+}
+:root[data-modo="caos"] main h3:not(.absolute, .fixed, .sticky) {
+  rotate: 1.4deg;
+  left: 6px;
+}
+:root[data-modo="caos"] main p:not(.absolute, .fixed, .sticky):nth-of-type(3n + 1) {
+  rotate: 1deg;
+  left: 10px;
+  top: 3px;
+}
+:root[data-modo="caos"] main p:not(.absolute, .fixed, .sticky):nth-of-type(3n + 2) {
+  rotate: -1.5deg;
+  left: -7px;
+}
+:root[data-modo="caos"] main p:not(.absolute, .fixed, .sticky):nth-of-type(3n) {
+  rotate: 0.7deg;
+  left: 18px;
+  top: -2px;
+}
+:root[data-modo="caos"] main li:not(.absolute, .fixed, .sticky):nth-child(odd) {
+  rotate: -1.2deg;
+  left: 6px;
+}
+:root[data-modo="caos"] main li:not(.absolute, .fixed, .sticky):nth-child(even) {
+  rotate: 1.4deg;
+  left: -5px;
+}
+:root[data-modo="caos"] main :is(article, a[class*="rounded-"], img, video):not(.absolute, .fixed, .sticky):nth-of-type(odd) {
+  rotate: -1.6deg;
+}
+:root[data-modo="caos"] main :is(article, a[class*="rounded-"], img, video):not(.absolute, .fixed, .sticky):nth-of-type(even) {
+  rotate: 1.9deg;
+}
+:root[data-modo="caos"] main :is(img, video) {
+  filter: saturate(0.4) contrast(0.9);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root[data-modo-trans] main * {
+    transition: none !important;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .animate-appear {
     animation: none;
@@ -314,3 +403,54 @@ body {
   }
 }
 
+/* ---------- Pipeline (Nosotros) ----------
+   Pulso que recorre un conector y barra de progreso del paso activo. */
+@keyframes pipe-flow-x {
+  from {
+    left: 0%;
+    opacity: 0;
+  }
+  15%,
+  85% {
+    opacity: 1;
+  }
+  to {
+    left: 100%;
+    opacity: 0;
+  }
+}
+@keyframes pipe-flow-y {
+  from {
+    top: 0%;
+    opacity: 0;
+  }
+  15%,
+  85% {
+    opacity: 1;
+  }
+  to {
+    top: 100%;
+    opacity: 0;
+  }
+}
+@keyframes pipe-progress {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+.pipe-pulse-x {
+  animation: pipe-flow-x 1.4s linear infinite;
+}
+.pipe-pulse-y {
+  animation: pipe-flow-y 1.4s linear infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .pipe-pulse-x,
+  .pipe-pulse-y {
+    animation: none;
+    opacity: 0;
+  }
+}

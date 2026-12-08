@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import WicodeLogo from "./WicodeLogo";
+import { ModoToggle } from "./ModoCaos";
 import { site } from "@/lib/site";
 
 const LINKS = [
@@ -9,7 +10,7 @@ const LINKS = [
   { label: "Casos", href: "/casos" },
   { label: "Cómo trabajamos", href: "/como-trabajamos" },
   { label: "Nosotros", href: "/nosotros" },
-  { label: "The wicode Lab", href: "/#lab" },
+  { label: "The wicode Lab", href: "/lab" },
   { label: "Centro de atención", href: "/centro-de-atencion" },
 ];
 
@@ -19,7 +20,11 @@ export default function Navbar() {
   const [open, setOpen] = useState(false);
   return (
     <header className="pointer-events-none sticky top-0 z-50 flex justify-center px-3 pt-4 sm:pt-5 lg:pt-6">
-      <div className="animate-appear pointer-events-auto w-full max-w-[420px] rounded-[26px] bg-nav text-white shadow-[0_10px_30px_-12px_rgb(0_0_0/0.45)] ring-1 ring-white/[0.07] [--appear-y:-14px] lg:w-auto lg:max-w-none">
+      {/* El contenedor guarda el alto de la barra (h-13); la tarjeta va encima
+          en absoluto para que el menú móvil crezca sobre el contenido en vez
+          de empujar el hero hacia abajo. */}
+      <div className="relative h-13 w-full max-w-[420px] lg:w-auto lg:max-w-none">
+      <div className="animate-appear pointer-events-auto absolute inset-x-0 top-0 rounded-[26px] bg-nav text-white shadow-[0_10px_30px_-12px_rgb(0_0_0/0.45)] ring-1 ring-white/[0.07] [--appear-y:-14px] lg:static">
         <nav aria-label="Principal" className="flex h-13 items-center pr-1.5 pl-4 lg:pl-5">
           <a
             href="/"
@@ -43,6 +48,7 @@ export default function Navbar() {
           </ul>
 
           <div className="ml-auto flex items-center gap-1 pl-3 lg:pl-5">
+            <ModoToggle className="mr-1.5 max-sm:hidden" />
             <a
               href="/calculadora"
               className="hidden h-10 items-center rounded-full px-3.5 text-sm leading-none font-medium text-white/80 transition-colors duration-200 hover:text-white xl:flex"
@@ -85,6 +91,7 @@ export default function Navbar() {
             ))}
           </ul>
         )}
+      </div>
       </div>
     </header>
   );

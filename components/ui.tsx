@@ -62,6 +62,20 @@ export function Pending({ children = "por confirmar" }: { children?: ReactNode }
   );
 }
 
+/* Consentimiento en cada formulario (brief §11: aviso de privacidad y
+   consentimiento donde pedimos datos). */
+export function AvisoPrivacidad({ className = "" }: { className?: string }) {
+  return (
+    <p className={`text-xs text-white/40 ${className}`}>
+      Al enviar aceptas el{" "}
+      <a href="/aviso-de-privacidad" className="underline decoration-white/25 underline-offset-2 hover:text-white/70">
+        Aviso de privacidad
+      </a>
+      .
+    </p>
+  );
+}
+
 export function ArrowIcon({ className = "size-4" }: { className?: string }) {
   return (
     <svg viewBox="0 0 24 24" className={className} aria-hidden>

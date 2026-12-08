@@ -26,11 +26,15 @@ export type Caso = {
   destacado?: number;
   /** Lo que el visitante tenía antes (para el contraste caos → orden). */
   antes?: string;
+  /** Foto o captura del proyecto (p. ej. "/casos/yumen.jpg"). Sin ella, la
+      tarjeta usa la portada generada (CasoCover). */
+  imagen?: string;
 };
 
 export const CASOS: Caso[] = [
   {
     slug: "yumen",
+    imagen: "/casos/yumen.jpg",
     cliente: "YuMen",
     tipo: "Sistema web y app móvil",
     sector: "Distribución",
@@ -58,6 +62,7 @@ export const CASOS: Caso[] = [
   },
   {
     slug: "carnicerias-chuy",
+    imagen: "/casos/carnicerias-chuy.jpg",
     cliente: "Carnicerías Chuy",
     tipo: "3 sistemas · Operación",
     sector: "Alimentos",
@@ -81,6 +86,7 @@ export const CASOS: Caso[] = [
   },
   {
     slug: "ijp",
+    imagen: "/casos/ijp.jpg",
     cliente: "IJP",
     tipo: "Sistema de gestión · Logística",
     sector: "Logística terrestre",
@@ -105,6 +111,7 @@ export const CASOS: Caso[] = [
   },
   {
     slug: "isseg",
+    imagen: "/casos/isseg.jpg",
     cliente: "ISSEG",
     tipo: "Tienda en línea · Web y app",
     sector: "Farmacia",
@@ -127,6 +134,7 @@ export const CASOS: Caso[] = [
   },
   {
     slug: "crossmotion",
+    imagen: "/casos/crossmotion.jpg",
     cliente: "CrossMotion",
     tipo: "Sistema de gestión · Transporte",
     sector: "Transporte",
@@ -149,6 +157,7 @@ export const CASOS: Caso[] = [
   },
   {
     slug: "atentik",
+    imagen: "/casos/atentik.jpg",
     cliente: "Atentik",
     tipo: "Sistema de gestión · Inversiones",
     sector: "Inversiones inmobiliarias",
@@ -198,6 +207,7 @@ export const CASOS: Caso[] = [
   },
   {
     slug: "stoever",
+    imagen: "/casos/stoever.jpg",
     cliente: "Stoever",
     tipo: "Sistema de gestión · Bioquímicos",
     sector: "Bioquímicos",
@@ -212,6 +222,7 @@ export const CASOS: Caso[] = [
   },
   {
     slug: "ademeba",
+    imagen: "/casos/ademeba.jpg",
     cliente: "ADEMEBA",
     tipo: "Sitio web · Deporte",
     sector: "Deporte",
@@ -268,6 +279,24 @@ export const CASOS_DESTACADOS = CASOS.filter((c) => c.destacado).sort(
   (a, b) => (a.destacado ?? 9) - (b.destacado ?? 9),
 );
 export const CASOS_RESTO = CASOS.filter((c) => !c.destacado);
+
+/* Filtros del índice de casos (brief §8: sistema web, app, sitio). Un caso
+   puede caer en más de uno (YuMen es sistema y app). */
+export type TipoCaso = "sistema" | "app" | "sitio";
+
+export const TIPOS_CASO: { id: TipoCaso; label: string }[] = [
+  { id: "sistema", label: "Sistemas web" },
+  { id: "app", label: "Apps" },
+  { id: "sitio", label: "Sitios y tiendas" },
+];
+
+export function tiposDe(c: Caso): TipoCaso[] {
+  const t: TipoCaso[] = [];
+  if (/sistema/i.test(c.tipo)) t.push("sistema");
+  if (c.plataformas.includes("app")) t.push("app");
+  if (/^sitio|tienda/i.test(c.tipo)) t.push("sitio");
+  return t;
+}
 
 export function getCaso(slug: string) {
   return CASOS.find((c) => c.slug === slug);

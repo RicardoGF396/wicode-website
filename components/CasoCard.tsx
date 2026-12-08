@@ -9,8 +9,19 @@ export default function CasoCard({ caso, large = false }: { caso: Caso; large?: 
       href={`/casos/${caso.slug}`}
       className="group flex h-full flex-col overflow-hidden rounded-[24px] border border-white/[0.08] bg-[#121211] transition-colors hover:border-white/[0.16] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
     >
-      <div className="border-b border-white/[0.06] bg-[#0e0e0d]">
-        <CasoCover caso={caso} compact={!large} />
+      <div className="overflow-hidden border-b border-white/[0.06] bg-[#0e0e0d]">
+        {caso.imagen ? (
+          // eslint-disable-next-line @next/next/no-img-element -- portadas estáticas en /public/casos
+          <img
+            src={caso.imagen}
+            alt={caso.cliente}
+            loading="lazy"
+            decoding="async"
+            className="block aspect-[1120/659] w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
+          />
+        ) : (
+          <CasoCover caso={caso} compact={!large} />
+        )}
       </div>
       <div className={`flex flex-1 flex-col ${large ? "p-6 sm:p-7" : "p-5"}`}>
         <div className="flex flex-wrap items-center gap-2">

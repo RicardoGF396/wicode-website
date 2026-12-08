@@ -65,6 +65,8 @@ type Pulse = { x: number; y: number; t0: number; strength: number };
 type Program = { program: WebGLProgram; uniforms: Record<string, WebGLUniformLocation | null> };
 
 const INTRO_SECONDS = 1.4;
+/* ~60 fps: a 60 Hz cada cuadro (16.7 ms) pasa; a 120 Hz se dibuja uno de cada dos. */
+const MIN_FRAME_MS = 15;
 const STYLES: Record<string, number> = { lines: 0, dashed: 1, dots: 2, crosses: 3 };
 
 const FALLOFF_CURVES: Record<string, (t: number) => number> = {
@@ -370,7 +372,8 @@ const CursorGrid = ({
       const s = settingsRef.current;
       view.width = Math.max(1, container.clientWidth);
       view.height = Math.max(1, container.clientHeight);
-      view.ratio = Math.min(s.dpr || window.devicePixelRatio || 1, 2);
+      // Nunca más que la pantalla; tope 1.5× (a 2× el lienzo pesa ~1.8 veces más y no se nota).
+      view.ratio = Math.min(window.devicePixelRatio || 1, s.dpr || 1.5);
       canvas.width = Math.max(1, Math.round(view.width * view.ratio));
       canvas.height = Math.max(1, Math.round(view.height * view.ratio));
       const size = s.cellSize;
@@ -507,6 +510,11 @@ const CursorGrid = ({
     const frame = (now: number) => {
       raf = 0;
       if (!visible || document.hidden) return;
+      // Tope de 60 fps: en pantallas de 120 Hz dibujar el doble no se aprecia.
+      if (last && now - last < MIN_FRAME_MS) {
+        raf = requestAnimationFrame(frame);
+        return;
+      }
       const s = settingsRef.current;
       const dt = last ? clamp((now - last) / 1000, 0, 1 / 20) : 1 / 60;
       last = now;

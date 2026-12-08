@@ -60,7 +60,9 @@ export default function AppMockup() {
         </span>
       </div>
 
-      <div className="grid grid-cols-[232px_1fr] text-left lg:grid-cols-[232px_1fr_300px]">
+      {/* En móvil la barra lateral se oculta: una sola columna para que el
+          contenido ocupe todo el ancho (antes quedaba una franja vacía). */}
+      <div className="grid grid-cols-1 text-left sm:grid-cols-[232px_1fr] lg:grid-cols-[232px_1fr_300px]">
         {/* ---- Menú lateral ---- */}
         <aside className="hidden flex-col gap-4 border-r border-white/[0.06] p-3 sm:flex">
           <div className="flex items-center justify-between rounded-lg px-1 py-1">
@@ -128,8 +130,12 @@ export default function AppMockup() {
                 <Avatar className="size-6 bg-amber-400/80 text-[#0c0c0d] ring-2 ring-[#0c0c0b]">L</Avatar>
                 <Avatar className="size-6 bg-rose-400/80 text-white ring-2 ring-[#0c0c0b]">R</Avatar>
               </div>
-              <span className="rounded-full bg-white px-3 py-1 text-xs font-medium text-[#0c0c0d]">
-                Nuevo pedido
+              {/* En móvil solo el ícono "+" para no partir el encabezado. */}
+              <span className="grid size-6 place-items-center rounded-full bg-white text-xs font-medium text-[#0c0c0d] sm:block sm:size-auto sm:px-3 sm:py-1">
+                <svg viewBox="0 0 24 24" className="size-3.5 sm:hidden" aria-hidden>
+                  <path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" />
+                </svg>
+                <span className="max-sm:sr-only">Nuevo pedido</span>
               </span>
             </div>
           </header>

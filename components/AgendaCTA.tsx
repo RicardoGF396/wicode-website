@@ -3,13 +3,12 @@
 import { useEffect } from "react";
 import { getCalApi } from "@calcom/embed-react";
 import Strands from "./Strands";
-import ShapeGrid from "./ShapeGrid";
+import HeavyEffect from "./HeavyEffect";
 import { ArrowIcon, CheckIcon, Container, Tag, btnPrimary } from "./ui";
 import { site, whatsappHref, mapsHref } from "@/lib/site";
 
 /* Sección final (CTA): agenda tu llamada 1.
-   - Fondo: ShapeGrid (reactbits) con rejilla sutil + Strands (reactbits) como
-     hilos de acento del lado derecho.
+   - Fondo: Strands (reactbits) como hilos de acento del lado derecho.
    - Izquierda: propuesta de valor. Derecha: tarjeta de reserva con Cal.com
      (popup) + WhatsApp directo + teléfono de oficina.
    Configura el enlace de Cal.com y los teléfonos en lib/site.ts. */
@@ -81,25 +80,8 @@ export default function AgendaCTA() {
       id="agenda"
       className="relative isolate scroll-mt-24 overflow-hidden py-20 sm:py-24 lg:py-32"
     >
-      {/* fondo: rejilla de formas */}
-      <ShapeGrid
-        className="absolute inset-0 opacity-60"
-        shape="hexagon"
-        cellSize={46}
-        lineColor="rgba(92,157,255,0.14)"
-        hoverColor="rgba(92,157,255,0.55)"
-        hoverFillColor="rgba(92,157,255,0.10)"
-        backgroundColor="transparent"
-        direction="diagonal"
-        speed={0.35}
-        glow={0.4}
-      />
-
       {/* hilos de acento del lado derecho */}
-      <div
-        aria-hidden
-        className="pointer-events-none absolute top-0 right-0 h-full w-[72%] [mask-image:linear-gradient(to_left,black_35%,transparent)]"
-      >
+      <HeavyEffect className="pointer-events-none absolute top-0 right-0 h-full w-[72%] [mask-image:linear-gradient(to_left,black_35%,transparent)]">
         <Strands
           className="h-full w-full"
           colors={["#5c9dff", "#8bc4ff", "#52e5ab", "#3d8bff"]}
@@ -112,7 +94,7 @@ export default function AgendaCTA() {
           interactive={false}
           clickPulse={false}
         />
-      </div>
+      </HeavyEffect>
 
       {/* degradado para legibilidad del texto a la izquierda */}
       <div

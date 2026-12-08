@@ -404,6 +404,8 @@ const TINTS = [
 
 const BASE_SATURATION = 0.78;
 const MAX_RENDER_DIM = 2048;
+/* ~60 fps: a 60 Hz cada cuadro (16.7 ms) pasa; a 120 Hz se dibuja uno de cada dos. */
+const MIN_FRAME_MS = 15;
 const INTRO_DROP = 1.25;
 const INTRO_END = 5;
 
@@ -718,7 +720,8 @@ export const LaserFlow = ({
       const width = Math.max(1, container.clientWidth);
       const height = Math.max(1, container.clientHeight);
       const s = settingsRef.current;
-      const baseDpr = Math.min(s.dpr || window.devicePixelRatio || 1, 2);
+      // Nunca más que la pantalla; tope 1.5× (es un haz difuso, a 2× no se nota).
+      const baseDpr = Math.min(window.devicePixelRatio || 1, s.dpr || 1.5);
       const longest = Math.max(width, height) * baseDpr;
       const ratio = longest > MAX_RENDER_DIM ? (baseDpr * MAX_RENDER_DIM) / longest : baseDpr;
       const pixelWidth = Math.max(1, Math.round(width * ratio));
@@ -836,6 +839,10 @@ export const LaserFlow = ({
           dispose();
           return;
         }
+      }
+      if (last && now - last < MIN_FRAME_MS) {
+        raf = requestAnimationFrame(frame);
+        return;
       }
       const s = settingsRef.current;
       const dt = last ? Math.min(0.05, (now - last) / 1000) : 1 / 60;

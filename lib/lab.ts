@@ -25,6 +25,10 @@ export type Articulo = {
   autor: string; // slug de lib/equipo
   fecha: string; // ISO
   cover: LabCover;
+  /** Foto de portada (horizontal, en /public/lab). Sin ella se usa la ilustración `cover`. */
+  imagen?: string;
+  /** Pie de foto bajo la portada. */
+  pie?: string;
   draft?: boolean;
   destacado?: boolean;
   body: string;
@@ -219,10 +223,20 @@ export function parseBody(body: string): Bloque[] {
   return out;
 }
 
+const palabras = (s: string) => s.replace(/[#>*-]/g, " ").split(/\s+/).filter(Boolean).length;
+
+/* Índice del artículo: cada sección (##) con sus minutos de lectura. La
+   introducción antes del primer ## se suma a la primera sección. */
 export function indice(a: Articulo) {
-  return parseBody(a.body)
-    .filter((b): b is Extract<Bloque, { t: "h2" }> => b.t === "h2")
-    .map((b) => ({ id: b.id, text: b.text }));
+  const out: { id: string; text: string; min: number; words: number }[] = [];
+  let intro = 0;
+  for (const b of parseBody(a.body)) {
+    const w = b.t === "ul" ? b.items.reduce((n, it) => n + palabras(it), 0) : palabras(b.text);
+    if (b.t === "h2") out.push({ id: b.id, text: b.text, min: 0, words: out.length ? 0 : intro });
+    else if (out.length) out[out.length - 1].words += w;
+    else intro += w;
+  }
+  return out.map(({ words, ...h }) => ({ ...h, min: Math.max(1, Math.round(words / 200)) }));
 }
 
 export function minutosLectura(a: Articulo) {

@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
-import { ArrowIcon, btnPrimary, field } from "./ui";
+import { ArrowIcon, AvisoPrivacidad, btnPrimary, field } from "./ui";
 import { getAttribution } from "@/lib/tracking";
 
 /* Formularios cortos del sitio. Envían a /api/leads (destino provisional:
@@ -73,6 +73,7 @@ export function ContactForm() {
           No se pudo enviar. Intenta de nuevo o escríbenos por WhatsApp.
         </p>
       )}
+      <AvisoPrivacidad className="sm:col-span-2" />
     </form>
   );
 }
@@ -137,6 +138,7 @@ export function WaitlistForm({
           No se pudo guardar tu correo. Intenta de nuevo.
         </p>
       )}
+      <AvisoPrivacidad className="w-full" />
     </form>
   );
 }

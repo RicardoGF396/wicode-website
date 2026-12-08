@@ -15,9 +15,8 @@ export default function Blog() {
     <section id="lab" className="relative scroll-mt-24 border-t border-white/[0.06] py-20 sm:py-24 lg:py-32">
       <Container>
         {/* Encabezado: titular a la izquierda, botón a la derecha */}
-        <div className="flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
+        <div className="flex flex-col items-center gap-6 text-center">
           <SectionHeader
-            number="08"
             eyebrow="The wicode Lab"
             title="Lo último del Lab."
             description="IA aplicada a negocios, contada por quien la usa todos los días. Con Humberto al frente: qué implementar, qué tendencias importan y qué aprendemos detrás de cámaras."

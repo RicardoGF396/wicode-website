@@ -10,6 +10,8 @@ const CLICK_LIFE = 1.2;
 const TRAIL_LIFE = 0.7;
 const TRAIL_STEP = 0.015;
 const INTRO_SECONDS = 2.4;
+/* ~60 fps: a 60 Hz cada cuadro (16.7 ms) pasa; a 120 Hz se dibuja uno de cada dos. */
+const MIN_FRAME_MS = 15;
 const ATLAS_CELL_W = 60;
 const ATLAS_CELL_H = 100;
 const ATLAS_COLUMNS = 16;
@@ -753,6 +755,11 @@ const GradientASCII = ({
           return;
         }
         ready = true;
+      }
+      // Tope de ~60 fps: a 120 Hz se salta uno de cada dos cuadros.
+      if (last && now - last < MIN_FRAME_MS) {
+        raf = requestAnimationFrame(frame);
+        return;
       }
       const s = settingsRef.current;
       const dt = last ? clamp((now - last) / 1000, 0.001, 0.05) : 1 / 60;

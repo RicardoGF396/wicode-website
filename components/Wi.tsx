@@ -113,8 +113,13 @@ export default function Wi({ className = "" }: { className?: string }) {
         aria-controls="wi-panel"
         className="group inline-flex h-12 items-center gap-2.5 rounded-full bg-[#0c0c0b] pr-4 pl-1.5 text-sm font-medium text-white shadow-[0_14px_40px_-14px_rgb(0_0_0/0.8)] ring-1 ring-white/12 transition-[transform,background-color] hover:-translate-y-0.5 hover:bg-[#161615]"
       >
-        <span className="grid size-9 place-items-center">
-          <VoiceRing type="ring" state={abierto ? ringState : "idle"} size={34} emotion="calm" level={level} aria-hidden />
+        {/* Fotograma fijo del anillo "hablando" (SVG estático): la cápsula
+            vive en todas las páginas y el anillo de voice-ring (canvas a
+            60–120 fps) solo se monta en el panel, mientras el chat está
+            abierto. */}
+        <span className="grid size-9 place-items-center" aria-hidden>
+          {/* eslint-disable-next-line @next/next/no-img-element -- SVG decorativo en /public */}
+          <img src="/wi-hablando.svg" alt="" width={34} height={34} className="wi-breathe size-[34px]" />
         </span>
         <span className="font-mono text-[11px] tracking-[0.18em] text-accent">wi</span>
         <span className="hidden sm:inline">{abierto ? "Cerrar" : "Pregúntale a wi"}</span>

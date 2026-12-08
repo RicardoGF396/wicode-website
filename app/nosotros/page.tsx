@@ -1,11 +1,15 @@
 import type { Metadata } from "next";
+import Image from "next/image";
+import HeavyEffect from "@/components/HeavyEffect";
+import ColorBends from "@/components/ColorBends";
+import WiOrbe from "@/components/WiOrbe";
+import Link from "next/link";
 import Navbar from "@/components/Navbar";
-import PageHeader from "@/components/PageHeader";
-import Avatar from "@/components/Avatar";
-import Prompt from "@/components/Prompt";
+import SectionHeader from "@/components/SectionHeader";
+import PipelineHistoria from "@/components/PipelineHistoria";
 import Cierre from "@/components/Cierre";
-import { ArrowIcon, Container, Pending } from "@/components/ui";
-import { AREAS, EQUIPO } from "@/lib/equipo";
+import { Container, Pending } from "@/components/ui";
+import { EQUIPO } from "@/lib/equipo";
 
 export const metadata: Metadata = {
   title: "Nosotros — wicode",
@@ -13,48 +17,46 @@ export const metadata: Metadata = {
     "Somos wicode: el equipo de León que pone orden en negocios que crecieron con Excel y WhatsApp. Historia, equipo y liderazgo.",
 };
 
-const HISTORIA = [
-  { n: "01", t: "Empezamos arreglando Excel ajenos", d: "Los primeros clientes llegaron con hojas que ya no cerraban. Entendimos que el problema no era el Excel: era que el negocio había crecido más rápido que su orden." },
-  { n: "02", t: "Del Excel al sistema", d: "Aprendimos a levantar el proceso con quien lo opera, a construir por módulos y a firmar el alcance antes de programar. Esa forma de trabajar es hoy nuestras tres citas." },
-  { n: "03", t: "Doce negocios en producción", d: "Rastros, distribuidoras, transportistas, farmacias, aseguradoras. Cada sistema distinto; el método, el mismo." },
-];
-
 export default function NosotrosPage() {
-  const lideres = EQUIPO.filter((p) => p.lider);
   return (
     <main className="min-h-svh">
       <Navbar />
-      <PageHeader
-        number="07"
-        eyebrow="Nosotros"
-        title="wi somos nosotros."
-        description="El equipo que pone orden para que tu negocio crezca. Desde León, Guanajuato, para operaciones de todo el país."
-        aside={
-          <div className="rounded-[20px] border border-white/[0.08] bg-[#0e0e0d] p-5 lg:w-[380px]">
-            <Prompt lines={["› wi: wicode, y también nosotros", "› crecer sin ordenar es crecer el caos", "✓ let's do it better"]} />
-          </div>
-        }
-      />
+
+      {/* ---- Hero: titular centrado sobre ondas de seda ---- */}
+      <section className="relative isolate flex min-h-[78svh] items-center overflow-hidden">
+        <div aria-hidden className="absolute inset-0 -z-10">
+          <HeavyEffect className="absolute inset-0" keepMounted>
+            <ColorBends colors={["#2f6fe0", "#14307a", "#3a2fb0"]} rotation={30} speed={0.25} noise={0.06} intensity={1.25} />
+          </HeavyEffect>
+        </div>
+        {/* velo para que el texto se lea y se funda con la página */}
+        <div aria-hidden className="absolute inset-0 -z-10 bg-[radial-gradient(60%_55%_at_50%_50%,rgb(7_7_9/0.55),transparent_75%)]" />
+        <div aria-hidden className="absolute inset-x-0 bottom-0 -z-10 h-40 bg-gradient-to-b from-transparent to-background" />
+        <Container className="flex flex-col items-center py-24 text-center sm:py-28">
+          <WiOrbe size={168} className="-mb-2" />
+          <p className="mt-2 text-[15px] font-medium text-white/60">Nosotros</p>
+          <h1 className="font-display mt-3 max-w-[14ch] text-[clamp(2.8rem,7vw,5.6rem)] leading-[0.98] font-medium tracking-[-0.045em] text-balance text-white">
+            <span className="text-accent">wi</span> somos nosotros.
+          </h1>
+          <p className="mt-6 max-w-[38rem] text-[clamp(1rem,1.3vw,1.15rem)] leading-relaxed text-balance text-white/70">
+            El equipo que pone orden para que tu negocio crezca. Desde <span className="text-white">León, Guanajuato</span>,
+            para operaciones de <span className="text-white">todo el país</span>.
+          </p>
+        </Container>
+      </section>
+
+      {/* ---- Historia como pipeline ---- */}
+      <PipelineHistoria />
 
       <Container className="pb-20">
-        {/* historia */}
-        <ol className="grid gap-4 border-t border-white/[0.06] pt-10 md:grid-cols-3 lg:gap-5">
-          {HISTORIA.map((h) => (
-            <li key={h.n} className="rounded-[24px] border border-white/[0.08] bg-[#121211] p-6">
-              <p className="font-mono text-xs tracking-[0.18em] text-accent">{h.n}</p>
-              <p className="mt-3 text-lg font-medium">{h.t}</p>
-              <p className="mt-2 text-[15px] leading-relaxed text-white/55">{h.d}</p>
-            </li>
-          ))}
-        </ol>
-        <p className="mt-4 text-xs text-white/35">
+        <p className="-mt-14 text-xs text-white/35 sm:-mt-16 lg:-mt-20">
           Historia y fechas <Pending>texto final de Marketing</Pending>
         </p>
 
         {/* wi = nosotros */}
         <section className="mt-16 grid gap-8 rounded-[28px] border border-white/[0.08] bg-[#0e0e0d] p-6 sm:p-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:items-center">
           <div>
-            <p className="font-mono text-xs tracking-[0.18em] text-accent">wi</p>
+            <p className="text-[15px] font-medium text-accent">wi</p>
             <h2 className="font-display mt-3 text-[clamp(1.8rem,3.6vw,2.8rem)] leading-[1.05] font-medium tracking-[-0.03em]">
               El asistente se llama wi porque wi somos nosotros.
             </h2>
@@ -72,49 +74,38 @@ export default function NosotrosPage() {
           </div>
         </section>
 
-        {/* liderazgo */}
-        <p className="mt-16 flex items-center gap-3 text-[15px] font-medium text-white/45">
-          <span className="font-mono text-xs tracking-[0.18em] text-accent">07.2</span>Liderazgo
-        </p>
-        <div className="mt-6 grid gap-4 md:grid-cols-3 lg:gap-5">
-          {lideres.map((p) => (
-            <a
-              key={p.slug}
-              href={`/nosotros/${p.slug}`}
-              className="group rounded-[24px] border border-white/[0.08] bg-[#121211] p-6 transition-colors hover:border-white/[0.16]"
-            >
-              <Avatar iniciales={p.iniciales} foto={p.foto} nombre={p.nombre} />
-              <p className="mt-5 text-lg font-medium">{p.nombre}</p>
-              <p className="text-sm text-white/50">{p.rol}</p>
-              <span className="mt-4 inline-flex items-center gap-1.5 text-sm text-white/70 group-hover:text-white">
-                Ver perfil
-                <ArrowIcon className="size-4 transition-transform group-hover:translate-x-0.5" />
-              </span>
-            </a>
+        {/* ---- El equipo: foto, nombre y cargo ---- */}
+        <SectionHeader
+          className="mt-24"
+          title="El equipo"
+          description="Las personas que levantan tu proceso, construyen tu sistema y responden por él."
+        />
+        <ul className="mt-12 grid grid-cols-2 gap-x-4 gap-y-8 sm:grid-cols-3 lg:grid-cols-4 lg:gap-x-6 lg:gap-y-10">
+          {EQUIPO.map((p) => (
+            <li key={p.slug}>
+              <Link href={`/nosotros/${p.slug}`} className="group block">
+                <div className="relative aspect-[4/5] overflow-hidden rounded-[20px] bg-[linear-gradient(160deg,#1b2a4a,#0f1626)] ring-1 ring-white/[0.08]">
+                  {p.foto ? (
+                    <Image
+                      src={p.foto}
+                      alt={p.nombre}
+                      fill
+                      sizes="(min-width: 1024px) 25vw, (min-width: 640px) 33vw, 50vw"
+                      className="object-cover grayscale transition-transform duration-500 group-hover:scale-[1.04]"
+                    />
+                  ) : (
+                    <span aria-hidden className="absolute inset-0 grid place-items-center font-display text-4xl font-medium text-accent/80">
+                      {p.iniciales}
+                    </span>
+                  )}
+                </div>
+                <p className="mt-3.5 font-medium text-white">{p.nombre}</p>
+                <p className="mt-0.5 text-sm text-white/50">{p.rol}</p>
+              </Link>
+            </li>
           ))}
-        </div>
-
-        {/* equipo por área */}
-        <p className="mt-16 flex items-center gap-3 text-[15px] font-medium text-white/45">
-          <span className="font-mono text-xs tracking-[0.18em] text-accent">07.3</span>El equipo, por área
-        </p>
-        <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-5 lg:gap-5">
-          {AREAS.map((a) => (
-            <div key={a.nombre} className="rounded-[24px] border border-white/[0.08] bg-[#121211] p-5">
-              <div className="flex -space-x-2">
-                {[0, 1, 2].map((i) => (
-                  <span key={i} aria-hidden className="size-8 rounded-full bg-[linear-gradient(135deg,#1b2a4a,#0f1626)] ring-2 ring-[#121211]" />
-                ))}
-              </div>
-              <p className="mt-4 font-medium">{a.nombre}</p>
-              <p className="mt-1.5 text-sm leading-relaxed text-white/50">{a.que}</p>
-              <p className="mt-3 font-mono text-[11px] text-white/35">
-                {a.personas ?? "—"} personas · <Pending>fotos en diciembre</Pending>
-              </p>
-            </div>
-          ))}
-        </div>
-        <p className="mt-8 text-sm text-white/45">
+        </ul>
+        <p className="mt-10 text-sm text-white/45">
           Razón social: Desarrolladora JHJ, S.A.P.I. de C.V. · León, Guanajuato · admin@wicode.com.mx
         </p>
       </Container>

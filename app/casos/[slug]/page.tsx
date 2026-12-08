@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import SectionHeader from "@/components/SectionHeader";
 import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import Navbar from "@/components/Navbar";
@@ -45,7 +46,7 @@ async function CasoBody({ params }: { params: Promise<{ slug: string }> }) {
   const Bloque = ({ n, t, children }: { n: string; t: string; children: React.ReactNode }) => (
     <section className="grid gap-6 border-t border-white/[0.06] py-12 lg:grid-cols-[220px_minmax(0,1fr)] lg:gap-12">
       <p className="flex items-start gap-3 text-[15px] font-medium text-white/45">
-        <span className="font-mono text-xs tracking-[0.18em] text-accent">{n}</span>
+        {/* <span className="font-mono text-xs tracking-[0.18em] text-accent">{n}</span> */}
         {t}
       </p>
       <div>{children}</div>
@@ -73,7 +74,12 @@ async function CasoBody({ params }: { params: Promise<{ slug: string }> }) {
         <p className="mt-5 max-w-[40rem] text-lg leading-relaxed text-white/55">{caso.resumen}</p>
 
         <div className="mt-10 overflow-hidden rounded-[28px] border border-white/[0.08] bg-[#0e0e0d]">
-          <CasoCover caso={caso} />
+          {caso.imagen ? (
+            // eslint-disable-next-line @next/next/no-img-element -- portadas estáticas en /public/casos
+            <img src={caso.imagen} alt={caso.cliente} className="block aspect-[1120/659] w-full object-cover" />
+          ) : (
+            <CasoCover caso={caso} />
+          )}
           <p className="border-t border-white/[0.06] px-5 py-3 font-mono text-xs text-white/40">
             mapa del sistema · capturas y bocetos <Pending>por confirmar</Pending>
           </p>
@@ -142,10 +148,8 @@ async function CasoBody({ params }: { params: Promise<{ slug: string }> }) {
           </a>
         </div>
 
-        <p className="mt-16 flex items-center gap-3 text-[15px] font-medium text-white/45">
-          <span className="font-mono text-xs tracking-[0.18em] text-accent">+</span>Casos relacionados
-        </p>
-        <div className="mt-6 mb-16 grid gap-4 md:grid-cols-3 lg:gap-5">
+        <SectionHeader className="mt-24" title="Casos relacionados" description="Otros negocios que pusieron orden con un sistema a la medida." />
+        <div className="mt-10 mb-16 grid gap-4 md:grid-cols-3 lg:gap-5">
           {otros.map((c) => (
             <CasoCard key={c.slug} caso={c} />
           ))}

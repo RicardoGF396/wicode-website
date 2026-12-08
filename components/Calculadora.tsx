@@ -7,6 +7,7 @@ import ScrubField from "./ScrubField";
 import RubberSegment from "./RubberSegment";
 import GradientASCII from "./GradientASCII";
 import { ArrowIcon, Container, btnGhost, btnPrimary } from "./ui";
+import HeavyEffect from "./HeavyEffect";
 import { site } from "@/lib/site";
 import {
   WICODE_LOGO_PATHS,
@@ -246,10 +247,7 @@ export default function Calculadora({
   return (
     <section id="calc" className="relative scroll-mt-24 overflow-hidden py-20 sm:py-24 lg:py-32">
       {/* Fondo ASCII con degradado (ReactBits GradientASCII), muy tenue */}
-      <div
-        aria-hidden
-        className="pointer-events-none absolute inset-0 opacity-[0.14] [mask-image:linear-gradient(to_bottom,transparent,black_14%,black_86%,transparent)]"
-      >
+      <HeavyEffect className="pointer-events-none absolute inset-0 opacity-[0.14] [mask-image:linear-gradient(to_bottom,transparent,black_14%,black_86%,transparent)]">
         <GradientASCII
           colors={["#1e3fd8", "#5c9dff", "#76acff", "#a5d8ff"]}
           shape="horizon"
@@ -261,10 +259,10 @@ export default function Calculadora({
           speed={0.6}
           mouseInteraction={false}
           clickEffect="none"
-          dpr={2}
+          dpr={1}
           style={{ width: "100%", height: "100%" }}
         />
-      </div>
+      </HeavyEffect>
       <Container className="relative z-10">
         <SectionHeader
           eyebrow="Calculadora"
@@ -349,7 +347,7 @@ export default function Calculadora({
                       onClick={() => setPeriod(p.k)}
                       aria-pressed={isSel}
                       className={`block w-full rounded-2xl px-3 py-2.5 text-left transition-colors ${
-                        isSel ? "bg-white/[0.06]" : "hover:bg-white/[0.03]"
+                        isSel ? "bg-white/[0.06] pb-6" : "hover:bg-white/[0.03]"
                       }`}
                     >
                       <span className="flex items-center gap-3">

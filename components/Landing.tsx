@@ -1,4 +1,5 @@
 import Prompt from "./Prompt";
+import SectionHeader from "./SectionHeader";
 import LandingForm from "./LandingForm";
 import CasoCard from "./CasoCard";
 import WicodeLogo from "./WicodeLogo";
@@ -76,16 +77,11 @@ export default function Landing({ data }: { data: LandingData }) {
       {/* ---- proceso ---- */}
       <section className="border-t border-white/[0.06] py-16 sm:py-20">
         <Container>
-          <p className="flex items-center gap-3 text-[15px] font-medium text-white/45">
-            <span className="font-mono text-xs tracking-[0.18em] text-accent">02</span>Cómo trabajamos
-          </p>
-          <h2 className="font-display mt-3 max-w-[22ch] text-[clamp(1.8rem,3.6vw,2.8rem)] leading-[1.05] font-medium tracking-[-0.03em]">
-            Tres citas antes de escribir una línea de código.
-          </h2>
-          <ol className="mt-10 grid gap-4 md:grid-cols-3 lg:gap-5">
+          <SectionHeader eyebrow="Cómo trabajamos" title="Tres citas antes de escribir una línea de código." />
+          <ol className="mt-12 grid gap-4 md:grid-cols-3 lg:gap-5">
             {data.proceso.map((p) => (
               <li key={p.n} className="rounded-[24px] border border-white/[0.08] bg-[#121211] p-6">
-                <p className="font-mono text-xs tracking-[0.18em] text-accent">{p.n}</p>
+                <p className="text-sm font-medium text-accent">{p.n}</p>
                 <p className="mt-3 text-lg font-medium">{p.t}</p>
                 <p className="mt-2 text-[15px] leading-relaxed text-white/55">{p.d}</p>
               </li>
@@ -99,9 +95,7 @@ export default function Landing({ data }: { data: LandingData }) {
         <Container>
           <div className="grid gap-10 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] lg:items-center">
             <div>
-              <p className="flex items-center gap-3 text-[15px] font-medium text-white/45">
-                <span className="font-mono text-xs tracking-[0.18em] text-accent">03</span>Un caso
-              </p>
+              <p className="text-[15px] font-medium text-white/45">Un caso</p>
               <h2 className="font-display mt-3 text-[clamp(1.8rem,3.6vw,2.8rem)] leading-[1.05] font-medium tracking-[-0.03em]">
                 {data.caso.cliente}: {data.caso.resumen}
               </h2>

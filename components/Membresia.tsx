@@ -37,7 +37,7 @@ export default function Membresia() {
                 <Tag tone="accent">Próximamente</Tag>
               </div>
               <SectionHeader
-                number="09"
+                align="left"
                 eyebrow="Membresía wicode"
                 title="Orden por dentro, con IA, como lo hacemos en wicode."
                 description="Una membresía para que tu empresa ponga orden sin contratar un equipo nuevo: marketing, sistemas conectados y campañas con IA, con una metodología clara."

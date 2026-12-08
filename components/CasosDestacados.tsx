@@ -10,9 +10,8 @@ export default function CasosDestacados() {
   return (
     <section id="casos" className="relative scroll-mt-24 border-t border-white/[0.06] py-20 sm:py-24 lg:py-32">
       <Container>
-        <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
+        <div className="flex flex-col items-center gap-6 text-center">
           <SectionHeader
-            number="06"
             eyebrow="Casos"
             title="Negocios que ya trabajan con su sistema."
             description="Del boceto al sistema: qué tenían, qué construimos y qué cambió. Doce proyectos en producción."

@@ -23,11 +23,11 @@ export default function ArticleBody({ articulo, children }: { articulo: Articulo
   const blocks = parseBody(articulo.body);
   const mid = Math.ceil(blocks.length / 2);
   return (
-    <div className="text-[17px] leading-[1.75] text-white/75">
+    <div className="text-[17px] leading-[1.75] text-white/70">
       {blocks.map((b, i) => {
         const el =
           b.t === "h2" ? (
-            <h2 key={i} id={b.id} className="font-display mt-12 scroll-mt-28 text-[clamp(1.5rem,2.6vw,2rem)] leading-[1.15] font-medium tracking-[-0.025em] text-white">
+            <h2 key={i} id={b.id} className="font-display mt-14 scroll-mt-28 text-[clamp(1.4rem,2.2vw,1.7rem)] leading-[1.2] font-medium tracking-[-0.02em] text-white">
               {b.text}
             </h2>
           ) : b.t === "p" ? (
@@ -46,8 +46,8 @@ export default function ArticleBody({ articulo, children }: { articulo: Articulo
               ))}
             </ul>
           ) : (
-            <blockquote key={i} className="font-display mt-8 border-l-2 border-accent pl-5 text-[clamp(1.3rem,2.2vw,1.7rem)] leading-snug font-medium tracking-[-0.02em] text-white">
-              {b.text}
+            <blockquote key={i} className="font-display my-9 border-l-2 border-white pl-6 text-[clamp(1.25rem,2vw,1.55rem)] leading-snug font-medium tracking-[-0.02em] text-white">
+              “{b.text}”
             </blockquote>
           );
         /* Suscripción a mitad del artículo */

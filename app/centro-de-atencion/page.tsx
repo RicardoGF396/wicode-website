@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import SubNav from "@/components/SubNav";
 import SoporteForm from "@/components/SoporteForm";
+import Faq from "@/components/Faq";
 import { ArrowIcon, Container, Pending, Tag, btnPrimary } from "@/components/ui";
 import { site, whatsappHref } from "@/lib/site";
 
@@ -98,28 +99,22 @@ export default function CentroAtencionPage() {
               </div>
             </div>
 
-            <h2 className="font-display mt-12 text-2xl font-medium tracking-tight">Preguntas frecuentes</h2>
-            <div className="mt-4 divide-y divide-white/[0.08] rounded-[24px] border border-white/[0.08] bg-[#121211]">
-              {FAQ.map((f) => (
-                <details key={f.q} className="group px-5 py-4">
-                  <summary className="flex cursor-pointer list-none items-center justify-between gap-4 font-medium">
-                    {f.q}
-                    <span className="grid size-6 shrink-0 place-items-center rounded-full ring-1 ring-white/15 transition-transform group-open:rotate-45">
-                      <svg viewBox="0 0 24 24" className="size-3.5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden>
-                        <path d="M12 5v14M5 12h14" />
-                      </svg>
-                    </span>
-                  </summary>
-                  <p className="mt-3 text-sm leading-relaxed text-white/60">{f.a}</p>
-                </details>
-              ))}
-            </div>
             <p className="mt-4 text-xs text-white/35">
               Portal de cliente con el estado de tu proyecto: fase 2 <Pending>próximamente</Pending>
             </p>
           </div>
         </div>
       </Container>
+
+      {/* ---- Preguntas frecuentes ---- */}
+      <section className="mt-8 border-t border-white/[0.06] py-20 sm:py-24 lg:py-28">
+        <Container>
+          <Faq
+            items={FAQ}
+            description="Cómo funciona el soporte, qué entra en tu póliza y qué esperar después de enviar tu solicitud."
+          />
+        </Container>
+      </section>
     </main>
   );
 }

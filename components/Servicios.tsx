@@ -1,6 +1,7 @@
 import SectionHeader from "./SectionHeader";
 import CardStack from "./CardStack";
 import SoporteRing from "./SoporteRing";
+import LazyVideo from "./LazyVideo";
 import { ArrowIcon, Card, CheckIcon, Container } from "./ui";
 import { site } from "@/lib/site";
 
@@ -81,9 +82,8 @@ export default function Servicios() {
   return (
     <section id="servicios" className="relative scroll-mt-24 border-t border-white/[0.06] py-20 sm:py-24 lg:py-32">
       <Container className="relative z-10">
-        <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
+        <div className="flex flex-col items-center gap-6 text-center">
           <SectionHeader
-            number="04"
             eyebrow="Qué hacemos"
             title="Cuatro formas de poner orden."
             description="Todas parten del mismo lugar: entender cómo opera tu negocio hoy. Después construimos solo lo que hace falta."
@@ -108,14 +108,10 @@ export default function Servicios() {
                   }`}
                 >
                   {hasVideo && s.video ? (
-                    <video
+                    <LazyVideo
                       className="aspect-video w-full rounded-xl object-cover ring-1 ring-white/10"
                       src={s.video}
-                      autoPlay
-                      loop
-                      muted
-                      playsInline
-                      aria-hidden
+                      poster={s.video.replace(/^\/(.+)\.mp4$/, "/posters/$1.jpg")}
                     />
                   ) : null}
                   {s.n === "04" ? <SoporteRing /> : null}

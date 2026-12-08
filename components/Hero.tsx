@@ -1,10 +1,12 @@
 "use client";
 
 import { useRef } from "react";
+import Link from "next/link";
 import CursorGrid from "./CursorGrid";
 import LaserFlow from "./LaserFlow";
 import AppMockup from "./AppMockup";
 import CaosOrden from "./CaosOrden";
+import HeavyEffect from "./HeavyEffect";
 
 export default function Hero() {
   const mockupRef = useRef<HTMLDivElement>(null);
@@ -14,7 +16,7 @@ export default function Hero() {
       <div className="relative isolate w-full overflow-hidden rounded-b-[28px] bg-[#100f0e] sm:rounded-b-[32px] lg:rounded-b-[36px]">
         {/* ---- Fondo: cursor grid (superficie) + laser flow + glow azul ---- */}
         <div className="absolute inset-0 overflow-hidden">
-          <div className="absolute inset-0 z-0">
+          <HeavyEffect keepMounted className="absolute inset-0 z-0">
             <CursorGrid
               className="h-full w-full"
               color="#5c9dff"
@@ -33,8 +35,8 @@ export default function Hero() {
               edgeFade={0.4}
               intro
             />
-          </div>
-          <div className="absolute inset-0 z-[1]">
+          </HeavyEffect>
+          <HeavyEffect keepMounted className="absolute inset-0 z-[1]">
             <LaserFlow
               className="h-full w-full"
               color="#4d7bff"
@@ -52,7 +54,7 @@ export default function Hero() {
               mouseInteraction
               intro
             />
-          </div>
+          </HeavyEffect>
         </div>
         {/* capas decorativas (no capturan el puntero) */}
         <div
@@ -71,8 +73,8 @@ export default function Hero() {
           {/* Bloque de texto: centrado en móvil, alineado a la izquierda en desktop */}
           <div className="flex flex-col items-center text-center lg:max-w-[640px] lg:items-start lg:text-left">
           {/* Badge */}
-          <a
-            href="#lab"
+          <Link
+            href="/lab"
             className="group animate-appear inline-flex items-center gap-2 rounded-full bg-white/[0.04] py-1.5 pr-3.5 pl-1.5 text-sm ring-1 ring-white/10 backdrop-blur transition-colors hover:bg-white/[0.07] [--appear-y:-8px]"
           >
             <span className="rounded-full bg-accent/15 px-2.5 py-0.5 text-xs font-semibold text-accent">
@@ -89,7 +91,7 @@ export default function Hero() {
                 strokeLinejoin="round"
               />
             </svg>
-          </a>
+          </Link>
 
           {/* Título */}
           <h1 className="font-display mt-6 animate-appear text-[clamp(3rem,7vw,6rem)] leading-[0.98] font-medium tracking-[-0.045em] text-balance [animation-delay:160ms]">

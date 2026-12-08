@@ -63,7 +63,7 @@ function MockDiagnostico() {
   ];
   return (
     <Frame label="Cita 1 · diagnóstico">
-      <div className="grid h-full grid-cols-[1.05fr_1fr] gap-3">
+      <div className="grid h-full grid-cols-1 grid-rows-[auto_minmax(0,1fr)] gap-3 sm:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)] sm:grid-rows-1">
         <div className="flex min-h-0 flex-col gap-3">
           {/* mini Excel */}
           <div className="overflow-hidden rounded-xl border border-white/[0.08] bg-white/[0.03]">
@@ -88,8 +88,8 @@ function MockDiagnostico() {
               ))}
             </div>
           </div>
-          {/* WhatsApp */}
-          <div className="mt-auto">
+          {/* WhatsApp (en celular no cabe: se oculta) */}
+          <div className="mt-auto max-sm:hidden">
             <div className="max-w-[95%] rounded-2xl rounded-bl-sm bg-[#17382a] px-3 py-2 text-[12.5px] leading-snug text-white/85">
               Oye, ¿tienen 12 cajas del A-104? Es para hoy 🙏
               <span className="ml-2 align-middle text-[10px] text-[#8fd3a8]">✓✓</span>
@@ -99,18 +99,27 @@ function MockDiagnostico() {
             </p>
           </div>
         </div>
-        <div className="flex flex-col justify-between rounded-2xl bg-white/[0.03] p-3">
-          <p className="text-[11px] font-medium tracking-wide text-white/40 uppercase">
-            Lo que encontramos
-          </p>
-          {cifras.map(([n, t]) => (
-            <div key={t} className="flex items-baseline gap-2.5">
-              <span className="font-display text-[1.7rem] leading-none font-medium tracking-[-0.03em] text-accent tabular-nums">
-                {n}
-              </span>
-              <span className="text-[12px] leading-snug text-white/60">{t}</span>
-            </div>
-          ))}
+        {/* Hallazgos: encabezado con contador y una fila por cifra */}
+        <div className="flex min-h-0 flex-col overflow-hidden rounded-2xl border border-white/[0.08] bg-white/[0.03]">
+          <div className="flex items-center justify-between gap-2 border-b border-white/[0.06] px-3 py-2">
+            <p className="text-[12px] font-medium text-white/75">Lo que encontramos</p>
+            <span className="shrink-0 rounded-full bg-[#ff6b6b]/12 px-2 py-0.5 text-[10.5px] font-medium text-[#ff8a8a]">
+              {cifras.length} fugas
+            </span>
+          </div>
+          <ul className="grid flex-1 grid-cols-3 divide-x divide-white/[0.06] sm:flex sm:flex-col sm:divide-x-0 sm:divide-y">
+            {cifras.map(([n, t]) => (
+              <li key={t} className="flex min-w-0 flex-1 flex-col justify-start px-2.5 py-2 sm:justify-center sm:px-3">
+                <span className="font-display text-[1.55rem] leading-none font-medium tracking-[-0.03em] text-white tabular-nums">
+                  {n}
+                </span>
+                <span className="mt-1 flex items-start gap-1.5 text-[11.5px] leading-snug text-white/50">
+                  <span aria-hidden className="mt-[5px] size-1.5 shrink-0 rounded-full bg-[#ff8a8a] max-sm:hidden" />
+                  {t}
+                </span>
+              </li>
+            ))}
+          </ul>
         </div>
       </div>
     </Frame>
@@ -359,33 +368,213 @@ function MockSoporte() {
 
 /* ---------- Pasos ---------- */
 
-const PASOS = [
+type Paso = {
+  title: string;
+  desc: string;
+  card: ReactNode;
+  /** Cita del proceso comercial (solo los tres primeros pasos). */
+  cita?: string;
+  quien: string;
+  entrega: string;
+  icono: keyof typeof ICONOS_PASO;
+};
+
+/* Íconos de trazo (24×24) para cada paso; se dibujan dentro de un círculo. */
+const ICONOS_PASO = {
+  lupa: (
+    <>
+      <circle cx="11" cy="11" r="6.5" />
+      <path d="m20 20-4.2-4.2M8.5 11h5M11 8.5v5" />
+    </>
+  ),
+  mapa: (
+    <>
+      <rect x="9" y="3.5" width="6" height="5" rx="1.4" />
+      <rect x="3" y="15.5" width="6" height="5" rx="1.4" />
+      <rect x="15" y="15.5" width="6" height="5" rx="1.4" />
+      <path d="M12 8.5v3.5M6 15.5V12h12v3.5" />
+    </>
+  ),
+  firma: (
+    <>
+      <path d="M14 3.5H7.5a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h9a2 2 0 0 0 2-2V8z" />
+      <path d="M14 3.5V8h4.5M8.5 16c1-1.6 1.9-2.4 2.6-2.4 1 0 .6 2 1.6 2 .7 0 1.2-.8 2.8-1.6" />
+    </>
+  ),
+  prototipo: (
+    <>
+      <rect x="3" y="4" width="18" height="13" rx="2" />
+      <path d="M3 8h18M8 21h8M12 17v4M7 11.5h5M7 13.5h3" />
+    </>
+  ),
+  soporte: (
+    <>
+      <path d="M4 13v-1a8 8 0 0 1 16 0v1" />
+      <rect x="3" y="13" width="4" height="6" rx="1.6" />
+      <rect x="17" y="13" width="4" height="6" rx="1.6" />
+      <path d="M19 19c0 1.4-1.6 2-4 2h-2" />
+    </>
+  ),
+};
+
+const PASOS: Paso[] = [
   {
     title: "Diagnóstico",
     desc: "Nos cuentas tu caos. Entendemos cómo opera tu negocio hoy y qué te está costando.",
     card: <MockDiagnostico />,
+    cita: "Cita 1 · 30 min",
+    quien: "Tú y quien opera: mostrador, almacén o ruta.",
+    entrega: "Un diagnóstico claro de qué te está costando el desorden.",
+    icono: "lupa",
   },
   {
     title: "Propuesta",
     desc: "Te mostramos el mapa del sistema: módulos, orden de construcción y lo que no hace falta.",
     card: <MockPropuesta />,
+    cita: "Cita 2",
+    quien: "Tú y tu equipo clave, con nosotros.",
+    entrega: "El mapa del sistema por módulos y su orden de construcción.",
+    icono: "mapa",
   },
   {
     title: "Alcance firmado",
     desc: "Lo que entra y lo que no, por escrito y firmado por ambos. Cero sorpresas.",
     card: <MockAlcance />,
+    cita: "Cita 3",
+    quien: "Tú y wicode, por escrito.",
+    entrega: "El alcance firmado: lo que entra y lo que no.",
+    icono: "firma",
   },
   {
     title: "Prototipo",
     desc: "Plan validado por Operaciones. Ves el sistema antes de que exista, con 2 rondas de corrección.",
     card: <MockPrototipo />,
+    quien: "Operaciones y quienes van a usar el sistema.",
+    entrega: "Pantallas navegables, con 2 rondas de corrección.",
+    icono: "prototipo",
   },
   {
     title: "Entrega y soporte",
     desc: "Capacitamos a tu equipo y nos quedamos: errores se corrigen, cambios se cotizan.",
     card: <MockSoporte />,
+    quien: "Todo tu equipo, con capacitación incluida.",
+    entrega: "Soporte con folios y tiempos de respuesta por escrito.",
+    icono: "soporte",
   },
 ];
+
+/* ---------- Variante en una columna (página /como-trabajamos) ----------
+   Abre la página: titular centrado como h1 y, debajo, un panel por paso en
+   una sola columna. Cada panel tiene el texto (ícono, cita, título, quién
+   participa y qué te llevas) y la tarjeta ilustrativa; los lados se alternan
+   en escritorio y un conector une los paneles. Sin pista de scroll ni 3D. */
+
+export function ProcesoColumna() {
+  const n = PASOS.length;
+  return (
+    <section id="como" className="relative scroll-mt-24">
+      <Container className="pt-14 pb-20 sm:pt-20 sm:pb-24 lg:pt-24 lg:pb-28">
+        <SectionHeader
+          as="h1"
+          eyebrow="Cómo trabajamos"
+          title="Tres citas, un alcance firmado y cero sorpresas."
+          description="Diagnóstico, propuesta y alcance firmado antes de escribir una línea de código. Después, prototipo con tu equipo, entrega por módulos y soporte por escrito."
+        />
+        <ol className="mt-14 sm:mt-20">
+          {PASOS.map((s, i) => {
+            const invertido = i % 2 === 1;
+            return (
+              <li key={s.title}>
+                <Reveal>
+                  <article className="relative overflow-hidden rounded-[32px] border border-white/[0.08] bg-[#111110]">
+                    <div className="grid lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)]">
+                      {/* ---- texto ---- */}
+                      <div className={`relative flex flex-col p-7 sm:p-10 lg:p-12 ${invertido ? "lg:order-2" : ""}`}>
+                        {/* número grande decorativo */}
+                        <span
+                          aria-hidden
+                          className="font-display pointer-events-none absolute -top-4 right-5 text-[8rem] leading-none font-medium tracking-[-0.06em] text-white/[0.035] select-none sm:text-[11rem] lg:right-8"
+                        >
+                          {i + 1}
+                        </span>
+
+                        <div className="relative flex flex-wrap items-center gap-3">
+                          <span className="grid size-12 place-items-center rounded-full bg-accent/12 text-accent ring-1 ring-accent/25">
+                            <svg
+                              viewBox="0 0 24 24"
+                              className="size-[22px]"
+                              fill="none"
+                              stroke="currentColor"
+                              strokeWidth="1.7"
+                              strokeLinecap="round"
+                              strokeLinejoin="round"
+                              aria-hidden
+                            >
+                              {ICONOS_PASO[s.icono]}
+                            </svg>
+                          </span>
+                          <span className="text-sm text-white/45">
+                            Paso {i + 1} de {n}
+                          </span>
+                          {s.cita && (
+                            <span className="rounded-full bg-white/[0.06] px-3 py-1 text-xs font-medium text-white/75 ring-1 ring-white/10">
+                              {s.cita}
+                            </span>
+                          )}
+                        </div>
+
+                        <h2 className="font-display relative mt-7 text-[clamp(2rem,3.6vw,3rem)] leading-[1.02] font-medium tracking-[-0.035em] text-white">
+                          {s.title}
+                        </h2>
+                        <p className="relative mt-4 max-w-[42ch] text-base leading-relaxed text-pretty text-white/60 sm:text-[17px]">
+                          {s.desc}
+                        </p>
+
+                        <dl className="relative mt-8 grid gap-5 border-t border-white/[0.08] pt-6 sm:grid-cols-2 lg:mt-auto lg:grid-cols-1 xl:grid-cols-2">
+                          <div>
+                            <dt className="text-sm text-white/40">Quién participa</dt>
+                            <dd className="mt-1.5 text-[15px] leading-snug text-white/85">{s.quien}</dd>
+                          </div>
+                          <div>
+                            <dt className="text-sm text-white/40">Qué te llevas</dt>
+                            <dd className="mt-1.5 flex items-start gap-2 text-[15px] leading-snug text-white/85">
+                              <CheckIcon className="mt-0.5 size-4 shrink-0 text-accent" />
+                              {s.entrega}
+                            </dd>
+                          </div>
+                        </dl>
+                      </div>
+
+                      {/* ---- tarjeta ilustrativa ---- */}
+                      <div
+                        className={`relative border-t border-white/[0.06] bg-[radial-gradient(70%_60%_at_50%_45%,color-mix(in_oklab,var(--accent)_16%,transparent),transparent_75%)] p-4 sm:p-8 lg:border-t-0 lg:p-10 ${
+                          invertido ? "lg:order-1 lg:border-r" : "lg:border-l"
+                        }`}
+                      >
+                        <div aria-hidden className="h-[22rem] sm:h-[26rem] lg:h-full lg:min-h-[28rem]">
+                          {s.card}
+                        </div>
+                      </div>
+                    </div>
+                  </article>
+                </Reveal>
+
+                {/* conector entre pasos */}
+                {i < n - 1 && (
+                  <div aria-hidden className="flex flex-col items-center py-2">
+                    <span className="h-10 w-px bg-gradient-to-b from-accent/50 to-white/[0.06] sm:h-14" />
+                    <span className="size-1.5 rounded-full bg-accent/70" />
+                    <span className="h-10 w-px bg-gradient-to-b from-white/[0.06] to-accent/50 sm:h-14" />
+                  </div>
+                )}
+              </li>
+            );
+          })}
+        </ol>
+      </Container>
+    </section>
+  );
+}
 
 /* ---------- Tarjetas en 3D ---------- */
 
@@ -470,10 +659,11 @@ export default function Proceso() {
         style={{ "--track": `${(n - 1) * 80 + 100}svh` } as CSSProperties}
       >
         <div className="lg:sticky lg:top-0 lg:flex lg:h-svh lg:items-center lg:overflow-hidden">
-          <Container className="grid gap-12 py-20 sm:py-24 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] lg:items-center lg:gap-16 lg:py-0 xl:gap-20">
+          <Container className="grid grid-cols-1 gap-12 py-20 sm:py-24 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] lg:items-center lg:gap-16 lg:py-0 xl:gap-20">
             {/* Izquierda: titular + pasos */}
             <div>
               <SectionHeader
+                align="left"
                 eyebrow="Cómo trabajamos"
                 title="Tres citas, un alcance firmado y cero sorpresas."
               />
@@ -537,18 +727,6 @@ export default function Proceso() {
           </Container>
         </div>
       </div>
-
-      <Container className="pb-20 sm:pb-24 lg:py-16 lg:pb-32">
-        <Reveal className="flex flex-wrap items-center gap-4" delay={120}>
-          <a href={site.agendaUrl} className={btnPrimary}>
-            Empezar con la cita 1
-            <ArrowIcon className="size-4 transition-transform group-hover:translate-x-0.5" />
-          </a>
-          <p className="text-sm text-white/45">
-            La cita 1 no tiene costo y no te compromete a nada.
-          </p>
-        </Reveal>
-      </Container>
     </section>
   );
 }

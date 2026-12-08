@@ -94,13 +94,13 @@ async function PersonaBody({ params }: { params: Promise<{ persona: string }> })
               </div>
             )}
 
-            <p className="mt-10 flex items-center gap-3 text-[15px] font-medium text-white/45">
-              <span className="font-mono text-xs tracking-[0.18em] text-accent">lab</span>Artículos
-            </p>
+            <h2 className="font-display mt-14 text-[clamp(1.8rem,3.4vw,2.6rem)] leading-[1.05] font-medium tracking-[-0.03em] text-white">
+              Artículos
+            </h2>
             {p.articulos.length ? null : (
               <p className="mt-3 text-sm text-white/50">
                 Sus artículos aparecen aquí cuando se publiquen en{" "}
-                <a href="/#lab" className="text-white/80 underline decoration-white/25">
+                <a href="/lab" className="text-white/80 underline decoration-white/25">
                   The wicode Lab
                 </a>
                 .

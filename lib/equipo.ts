@@ -26,7 +26,7 @@ export const EQUIPO: Persona[] = [
     rol: "Fundador y CEO",
     area: "Dirección",
     iniciales: "HH",
-    foto: null,
+    foto: "/equipo/humberto-huacuja.jpg",
     fuerte: "Traducir el desorden de una operación a un sistema que la gente sí usa.",
     pasion: "La tesis de wicode: crecer sin ordenar es crecer el caos. Escribe sobre eso en el Lab.",
     linkedin: null,

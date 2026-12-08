@@ -2,7 +2,7 @@
 
 import { useState, type FormEvent } from "react";
 import { BeamInput } from "./BeamField";
-import { ArrowIcon, btnPrimary } from "./ui";
+import { ArrowIcon, AvisoPrivacidad, btnPrimary } from "./ui";
 import { getAttribution } from "@/lib/tracking";
 
 /* /calculadora · "Recibe tu resultado por correo": el gancho de la auditoría.
@@ -54,6 +54,7 @@ export default function CalcEmailForm({ valores }: { valores: { preset: string; 
         </button>
       </div>
       {state === "error" && <p role="alert" className="mt-2 text-sm text-red-200">No se pudo enviar. Intenta de nuevo.</p>}
+      <AvisoPrivacidad className="mt-3" />
     </form>
   );
 }

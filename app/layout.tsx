@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Geist_Mono, Inter } from "next/font/google";
 import FloatingDock from "@/components/FloatingDock";
+import { CaosLayer } from "@/components/ModoCaos";
 import Analytics from "@/components/Analytics";
 import Consent from "@/components/Consent";
 import TrackingCapture from "@/components/TrackingCapture";
@@ -50,9 +51,10 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <head>
         <Analytics />
       </head>
-      <body className="min-h-full bg-background text-foreground">
+      <body className="min-h-full bg-background pb-18 text-foreground sm:pb-0">
         <TrackingCapture />
         {children}
+        <CaosLayer />
         <FloatingDock />
         <script
           type="application/ld+json"

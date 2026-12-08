@@ -1,37 +1,40 @@
 import Reveal from "./Reveal";
 
-/* Encabezado de sección: numeración editorial en mono (acento "tipo IA"),
-   etiqueta corta, titular Inter Display y bajada. */
+/* Encabezado de sección: etiqueta corta opcional, titular grande en blanco
+   (Inter Display) y bajada. Por regla de la casa va centrado y sin
+   numeración en mono; `align="left"` solo para encabezados que viven en una
+   columna junto a otro contenido. */
 export default function SectionHeader({
-  number,
   eyebrow,
   title,
   description,
-  align = "left",
+  align = "center",
+  as: Titulo = "h2",
   className = "",
 }: {
-  /** numeración editorial, en mono */
-  number?: string;
   eyebrow?: string;
   title: React.ReactNode;
   description?: React.ReactNode;
   align?: "left" | "center";
+  /** "h1" cuando el encabezado abre la página. */
+  as?: "h1" | "h2";
   className?: string;
 }) {
   const center = align === "center";
   return (
     <Reveal
-      className={`flex flex-col ${center ? "items-center text-center" : "items-start text-left"} ${className}`}
+      className={`flex flex-col ${center ? "mx-auto items-center text-center" : "items-start text-left"} ${className}`}
     >
-      {(eyebrow || number) && (
-        <p className="flex items-center gap-3 text-[15px] font-medium text-white/45">
-          {number && <span className="font-mono text-xs tracking-[0.18em] text-accent">{number}</span>}
-          {eyebrow}
-        </p>
-      )}
-      <h2 className="font-display mt-3 max-w-[22ch] text-[clamp(2rem,4.4vw,3.6rem)] leading-[1.05] font-medium tracking-[-0.035em] text-balance">
+      {eyebrow && <p className="text-[15px] font-medium text-white/45">{eyebrow}</p>}
+      <Titulo
+        className={`font-display max-w-[22ch] leading-[1.05] font-medium text-balance text-white ${
+          Titulo === "h1"
+            ? "text-[clamp(2.6rem,6vw,4.8rem)] leading-[1.02] tracking-[-0.04em]"
+            : "text-[clamp(2rem,4.4vw,3.6rem)] tracking-[-0.035em]"
+        } ${eyebrow ? "mt-3" : ""}`}
+      >
         {title}
-      </h2>
+      </Titulo>
       {description && (
         <p className="mt-5 max-w-[40rem] text-[clamp(1rem,1.2vw,1.125rem)] leading-relaxed text-white/55 text-balance">
           {description}
