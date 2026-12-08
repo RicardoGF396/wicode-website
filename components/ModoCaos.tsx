@@ -126,6 +126,7 @@ export function CaosLayer() {
   const modo = useModo();
   const reduce = useReducedMotion();
   const caos = modo === "caos";
+  const enInicio = pathname === "/";
 
   /* Restaura el modo al cambiar de página (dura lo que dure la sesión). */
   const conInterruptor = !SIN_INTERRUPTOR.some((p) => pathname?.startsWith(p));
@@ -154,7 +155,9 @@ export function CaosLayer() {
     <AnimatePresence>
       {caos && (
         <div key="caos" className="pointer-events-none fixed inset-0 z-40 overflow-hidden">
-          {PIEZAS.map((p, i) => (
+          {/* En el inicio el caos vive dentro del mockup del hero (CaosOrden),
+              para no tapar el título ni los botones. */}
+          {!enInicio && PIEZAS.map((p, i) => (
             <motion.div
               key={p.t}
               aria-hidden

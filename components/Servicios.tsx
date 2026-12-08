@@ -80,7 +80,7 @@ const SERVICIOS = [
 
 export default function Servicios() {
   return (
-    <section id="servicios" className="relative scroll-mt-24 border-t border-white/[0.06] py-20 sm:py-24 lg:py-32">
+    <section id="servicios" className="relative scroll-mt-24 overflow-x-clip border-t border-white/[0.06] py-20 sm:py-24 lg:py-32">
       <Container className="relative z-10">
         <div className="flex flex-col items-center gap-6 text-center">
           <SectionHeader
