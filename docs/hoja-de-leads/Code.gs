@@ -66,6 +66,16 @@ const ETIQUETAS = {
     salud: "Salud y farmacia",
   },
   momento: { explorando: "Explorando", decidido: "Ya decidió", urgente: "Urgente" },
+  mapa: {
+    inventario: "Inventario",
+    pedidos: "Pedidos",
+    cotizaciones: "Cotizaciones",
+    cobranza: "Cuentas por cobrar",
+    rutas: "Rutas y entregas",
+    produccion: "Producción",
+    clientes: "Clientes",
+    app: "App de campo",
+  },
   inversion: {
     "<150": "Menos de $150 mil",
     "150-300": "$150 a $300 mil",
@@ -147,7 +157,15 @@ function resumen(d) {
     add("Giro", r.giro === "otro" ? r.giroOtro : et("giro", r.giro));
     add("Momento", et("momento", r.momento));
     add("Inversión", et("inversion", r.inversion));
-    add("Mapa", (d.mapa || []).filter((m) => !m.base).map((m) => m.label).join(", "));
+    // El sitio manda el mapa como claves ("inventario", "usuarios"…); sin los módulos base.
+    add(
+      "Mapa",
+      (d.mapa || [])
+        .map((m) => (typeof m === "string" ? m : m && m.id))
+        .filter((m) => m && m !== "usuarios" && m !== "reportes")
+        .map((m) => ETIQUETAS.mapa[m] || m)
+        .join(", "),
+    );
     if (d.prefill && d.prefill.origen) add("Llegó desde", d.prefill.origen);
     if (d.segundos) add("Tardó", d.segundos + " s");
   } else if (d.kind === "contacto") {
