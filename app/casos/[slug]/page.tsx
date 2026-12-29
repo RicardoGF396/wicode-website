@@ -1,12 +1,12 @@
 import type { Metadata } from "next";
 import SectionHeader from "@/components/SectionHeader";
-import { Suspense } from "react";
+import { Suspense, type ReactElement } from "react";
 import { notFound } from "next/navigation";
 import Navbar from "@/components/Navbar";
 import CasoCover from "@/components/CasoCover";
 import CasoCard from "@/components/CasoCard";
 import Cierre from "@/components/Cierre";
-import { ArrowIcon, CheckIcon, Container, Pending, Tag, btnPrimary } from "@/components/ui";
+import { ArrowIcon, CheckIcon, Container, Tag, btnPrimary } from "@/components/ui";
 import { CASOS, getCaso } from "@/lib/casos";
 import { site } from "@/lib/site";
 
@@ -80,61 +80,52 @@ async function CasoBody({ params }: { params: Promise<{ slug: string }> }) {
           ) : (
             <CasoCover caso={caso} />
           )}
-          <p className="border-t border-white/[0.06] px-5 py-3 font-mono text-xs text-white/40">
-            mapa del sistema · capturas y bocetos <Pending>por confirmar</Pending>
-          </p>
         </div>
 
+        {/* Solo se muestran los bloques con dato real; la numeración se ajusta sola. */}
         <div className="mt-6">
-          <Bloque n="01" t="El reto">
-            {caso.reto ? (
-              <p className="max-w-[40rem] text-lg leading-relaxed text-white/80">{caso.reto}</p>
-            ) : (
-              <>
-                {caso.antes && <p className="max-w-[40rem] text-lg leading-relaxed text-white/80">{caso.antes}</p>}
-                <p className="mt-3 text-sm text-white/45">
-                  El reto contado por el cliente <Pending>por confirmar con el PM</Pending>
-                </p>
-              </>
-            )}
-          </Bloque>
-
-          <Bloque n="02" t="Del boceto al sistema">
-            <p className="max-w-[40rem] leading-relaxed text-white/70">{caso.descripcion}</p>
-            <ul className="mt-6 grid gap-2.5 sm:grid-cols-2">
-              {caso.modulos.map((m) => (
-                <li key={m} className="flex items-start gap-2.5 rounded-2xl border border-white/[0.08] bg-[#121211] px-4 py-3 text-[15px]">
-                  <CheckIcon className="mt-1 size-4 shrink-0 text-accent" />
-                  {m}
-                </li>
-              ))}
-            </ul>
-          </Bloque>
-
-          <Bloque n="03" t="El resultado">
-            {caso.resultado ? (
-              <p className="max-w-[40rem] text-lg leading-relaxed text-white/80">{caso.resultado}</p>
-            ) : (
-              <div className="rounded-[20px] border border-dashed border-white/15 p-5 text-sm text-white/50">
-                Resultado medible (horas recuperadas, recapturas, tiempo de cierre){" "}
-                <Pending>por confirmar con el cliente</Pending>
-              </div>
-            )}
-          </Bloque>
-
-          <Bloque n="04" t="Tecnologías">
-            {caso.tecnologias.length ? (
-              <div className="flex flex-wrap gap-2">
-                {caso.tecnologias.map((t) => (
-                  <Tag key={t}>{t}</Tag>
-                ))}
-              </div>
-            ) : (
-              <p className="text-sm text-white/50">
-                Stack del proyecto <Pending>por confirmar con el PM</Pending>
-              </p>
-            )}
-          </Bloque>
+          {[
+            (caso.reto ?? caso.antes) && {
+              t: "El reto",
+              body: <p className="max-w-[40rem] text-lg leading-relaxed text-white/80">{caso.reto ?? caso.antes}</p>,
+            },
+            {
+              t: "Del boceto al sistema",
+              body: (
+                <>
+                  <p className="max-w-[40rem] leading-relaxed text-white/70">{caso.descripcion}</p>
+                  <ul className="mt-6 grid gap-2.5 sm:grid-cols-2">
+                    {caso.modulos.map((m) => (
+                      <li key={m} className="flex items-start gap-2.5 rounded-2xl border border-white/[0.08] bg-[#121211] px-4 py-3 text-[15px]">
+                        <CheckIcon className="mt-1 size-4 shrink-0 text-accent" />
+                        {m}
+                      </li>
+                    ))}
+                  </ul>
+                </>
+              ),
+            },
+            caso.resultado && {
+              t: "El resultado",
+              body: <p className="max-w-[40rem] text-lg leading-relaxed text-white/80">{caso.resultado}</p>,
+            },
+            caso.tecnologias.length > 0 && {
+              t: "Tecnologías",
+              body: (
+                <div className="flex flex-wrap gap-2">
+                  {caso.tecnologias.map((t) => (
+                    <Tag key={t}>{t}</Tag>
+                  ))}
+                </div>
+              ),
+            },
+          ]
+            .filter((b): b is { t: string; body: ReactElement } => Boolean(b))
+            .map((b, i) => (
+              <Bloque key={b.t} n={String(i + 1).padStart(2, "0")} t={b.t}>
+                {b.body}
+              </Bloque>
+            ))}
         </div>
 
         <div className="mt-6 rounded-[28px] border border-white/[0.1] bg-[#100f0e] p-6 sm:p-8">

@@ -31,6 +31,28 @@ No son conversiones; sirven para ver en qué paso se cae la gente.
 | `lab_resumen_ia` | Al pedir el resumen con IA de un artículo del Lab | `slug` | `components/ResumenIA.tsx` |
 | `consent_update` | Al elegir en el banner de cookies | `consent` (`all` / `necessary`) | `components/Consent.tsx` |
 
+## API de conversiones de Meta (servidor)
+
+Además del Pixel, el servidor manda a Meta las conversiones principales
+(`lib/metaCapi.ts`), con el **mismo `event_id`** que va en el `dataLayer`.
+En GTM, la etiqueta del Pixel debe usar la variable de capa de datos
+`event_id` como **Event ID** para que Meta deduplique.
+
+| Conversión | Evento Meta | Se manda desde |
+|---|---|---|
+| Cita agendada | `Schedule` | `/api/conversion` (lo llama `/gracias?cita=1`) |
+| Diagnóstico completado / formulario de contacto | `Lead` | `/api/leads` |
+| Resultado de la calculadora por correo | `Lead` | `/api/leads` |
+| Suscripción a wicoders o membresía | `CompleteRegistration` | `/api/leads` |
+
+Variables de entorno (Vercel, Production): `META_PIXEL_ID`, `META_CAPI_TOKEN`;
+opcionales `META_TEST_EVENT_CODE` (para ver los eventos en "Probar eventos" del
+Administrador de eventos) y `META_GRAPH_VERSION` (por defecto `v23.0`).
+Sin `META_PIXEL_ID` o `META_CAPI_TOKEN` no se manda nada. Solo se mandan
+eventos de visitantes que aceptaron la medición en el banner. Correo, teléfono
+y nombre van cifrados con SHA-256; también van `_fbp`, `_fbc` (o el `fbclid`
+de la primera visita), IP y navegador.
+
 ## Origen del lead (UTM y click ids)
 
 Se guardan al llegar al sitio, en `sessionStorage` (`lib/tracking.ts`,
@@ -41,7 +63,8 @@ montado en `components/TrackingCapture.tsx`): `utm_source`, `utm_medium`,
 Viajan:
 
 - en cada formulario (diagnóstico, calculadora, wicoders, soporte, landings),
-  dentro de `attribution`, hacia `/api/leads` → `LEADS_WEBHOOK_URL` (la hoja de leads);
+  dentro de `attribution`, hacia `/api/leads` → `LEADS_WEBHOOK_URL` (la hoja de
+  leads; instalación en `docs/hoja-de-leads/README.md`);
 - en la cita de Cal.com: los `utm_*` como parámetros de la reserva y `gclid` /
   `fbclid` como `metadata` (`calConfig()` en `lib/tracking.ts`). **Por verificar**
   cuando se conecte Cal.com: que lleguen a la hoja vía el webhook de Cal.com.

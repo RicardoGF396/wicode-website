@@ -2,8 +2,8 @@ import type { Metadata } from "next";
 import SubNav from "@/components/SubNav";
 import SoporteForm from "@/components/SoporteForm";
 import Faq from "@/components/Faq";
-import { ArrowIcon, Container, Pending, Tag, btnPrimary } from "@/components/ui";
-import { site, whatsappHref } from "@/lib/site";
+import { ArrowIcon, Container, Tag, btnPrimary } from "@/components/ui";
+import { atencion, site, whatsappHref } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: "Centro de atención — wicode",
@@ -72,14 +72,16 @@ export default function CentroAtencionPage() {
               <ArrowIcon className="size-4 text-white/30 transition-transform group-hover:translate-x-0.5" />
             </a>
 
-            <div className="mt-6 rounded-[24px] border border-white/[0.08] bg-[#0e0e0d] p-5 font-mono text-[13px] leading-7 text-white/70">
-              <p className="text-white/40">horario y tiempos de respuesta</p>
-              <p>› lunes a viernes · 9:00 a 18:00 <Pending>por confirmar</Pending></p>
-              <p>› error que detiene la operación · respuesta en 2 h</p>
-              <p>› error sin paro · 1 día hábil</p>
-              <p>› cambio · cotización en 3 días hábiles</p>
-              <p>› duda · mismo día</p>
-            </div>
+            {/* horario y tiempos: se muestran cuando Marketing los confirme (lib/site.ts) */}
+            {atencion && (
+              <div className="mt-6 rounded-[24px] border border-white/[0.08] bg-[#0e0e0d] p-5 font-mono text-[13px] leading-7 text-white/70">
+                <p className="text-white/40">horario y tiempos de respuesta</p>
+                <p>› {atencion.horario}</p>
+                {atencion.tiempos.map((t) => (
+                  <p key={t}>› {t}</p>
+                ))}
+              </div>
+            )}
 
             <p className="mt-6 text-sm text-white/45">
               ¿Aún no eres cliente?{" "}
@@ -99,9 +101,6 @@ export default function CentroAtencionPage() {
               </div>
             </div>
 
-            <p className="mt-4 text-xs text-white/35">
-              Portal de cliente con el estado de tu proyecto: fase 2 <Pending>próximamente</Pending>
-            </p>
           </div>
         </div>
       </Container>

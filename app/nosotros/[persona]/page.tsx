@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import Navbar from "@/components/Navbar";
 import Avatar from "@/components/Avatar";
 import Cierre from "@/components/Cierre";
-import { ArrowIcon, Container, Pending, Tag, btnGhost, btnPrimary } from "@/components/ui";
+import { ArrowIcon, Container, Tag, btnGhost, btnPrimary } from "@/components/ui";
 import { EQUIPO, getPersona } from "@/lib/equipo";
 import { site } from "@/lib/site";
 
@@ -54,11 +54,6 @@ async function PersonaBody({ params }: { params: Promise<{ persona: string }> })
         <div className="mt-8 grid gap-10 lg:grid-cols-[260px_minmax(0,1fr)] lg:gap-16">
           <div>
             <Avatar iniciales={p.iniciales} foto={p.foto} nombre={p.nombre} size="lg" />
-            {!p.foto && (
-              <p className="mt-3">
-                <Pending>foto en diciembre</Pending>
-              </p>
-            )}
           </div>
           <div>
             <Tag tone="accent">{p.area}</Tag>
@@ -67,29 +62,29 @@ async function PersonaBody({ params }: { params: Promise<{ persona: string }> })
             </h1>
             <p className="mt-2 text-lg text-white/60">{p.rol}</p>
 
-            <div className="mt-10 grid gap-4 sm:grid-cols-2">
-              <div className="rounded-[24px] border border-white/[0.08] bg-[#121211] p-6">
-                <p className="font-mono text-[11px] tracking-[0.18em] text-white/40 uppercase">en qué es buena</p>
-                <p className="mt-3 leading-relaxed text-white/80">
-                  {p.fuerte ?? <Pending>texto de Marketing</Pending>}
-                </p>
+            {/* solo con texto real de Marketing */}
+            {(p.fuerte || p.pasion) && (
+              <div className="mt-10 grid gap-4 sm:grid-cols-2">
+                {p.fuerte && (
+                  <div className="rounded-[24px] border border-white/[0.08] bg-[#121211] p-6">
+                    <p className="font-mono text-[11px] tracking-[0.18em] text-white/40 uppercase">en qué es buena</p>
+                    <p className="mt-3 leading-relaxed text-white/80">{p.fuerte}</p>
+                  </div>
+                )}
+                {p.pasion && (
+                  <div className="rounded-[24px] border border-white/[0.08] bg-[#121211] p-6">
+                    <p className="font-mono text-[11px] tracking-[0.18em] text-white/40 uppercase">qué le apasiona</p>
+                    <p className="mt-3 leading-relaxed text-white/80">{p.pasion}</p>
+                  </div>
+                )}
               </div>
-              <div className="rounded-[24px] border border-white/[0.08] bg-[#121211] p-6">
-                <p className="font-mono text-[11px] tracking-[0.18em] text-white/40 uppercase">qué le apasiona</p>
-                <p className="mt-3 leading-relaxed text-white/80">
-                  {p.pasion ?? <Pending>texto de Marketing</Pending>}
-                </p>
-              </div>
-            </div>
+            )}
 
             {esHumberto && (
               <div className="mt-6 rounded-[24px] border border-accent/25 bg-accent/[0.06] p-6">
                 <p className="font-mono text-[11px] tracking-[0.18em] text-accent uppercase">tesis</p>
                 <p className="font-display mt-3 text-2xl font-medium tracking-tight">
                   “Crecer sin ordenar es crecer el caos.”
-                </p>
-                <p className="mt-2 text-sm text-white/55">
-                  Charlas 2027, prensa y artículos más leídos <Pending>por confirmar</Pending>
                 </p>
               </div>
             )}
@@ -112,12 +107,10 @@ async function PersonaBody({ params }: { params: Promise<{ persona: string }> })
                 Haz tu diagnóstico
                 <ArrowIcon className="size-4 transition-transform group-hover:translate-x-0.5" />
               </a>
-              {p.linkedin ? (
+              {p.linkedin && (
                 <a href={p.linkedin} target="_blank" rel="noreferrer noopener" className={btnGhost}>
                   LinkedIn
                 </a>
-              ) : (
-                <span className={`${btnGhost} cursor-default opacity-50`}>LinkedIn · por confirmar</span>
               )}
             </div>
           </div>

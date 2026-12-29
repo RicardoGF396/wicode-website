@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { appendFile, mkdir } from "node:fs/promises";
+import { enviarMeta, type EventoMeta } from "@/lib/metaCapi";
 
 /* Leads del sitio (Diagnóstico, Centro de atención, listas de espera).
    Valida, agrega marca de tiempo y origen, y manda al destino provisional:
@@ -42,6 +43,33 @@ async function entregar(record: Record<string, unknown>) {
   return "consola";
 }
 
+/* Qué conversión de Meta (API de conversiones) corresponde a cada lead.
+   El event_id es el mismo que mandó el navegador al Pixel: Meta deduplica. */
+function eventoMeta(body: Lead): EventoMeta | null {
+  if (body.kind === "diagnostico" || body.kind === "contacto") return "Lead";
+  if (body.kind === "waitlist") return body.list === "calculadora" ? "Lead" : "CompleteRegistration";
+  return null;
+}
+
+async function conversionMeta(req: Request, body: Lead) {
+  const evento = eventoMeta(body);
+  if (!evento) return "meta:no-aplica";
+  const attr = (body.attribution ?? {}) as { fbclid?: string; first_seen?: string };
+  const origen = req.headers.get("origin") ?? "";
+  return enviarMeta(req, {
+    evento,
+    eventId: typeof body.event_id === "string" ? body.event_id.slice(0, 80) : undefined,
+    consent: body.consent,
+    url: typeof body.page === "string" ? `${origen}${body.page}` : undefined,
+    correo: body.contacto?.correo,
+    telefono: body.contacto?.whatsapp,
+    nombre: body.contacto?.nombre,
+    fbclid: attr.fbclid,
+    primeraVisita: attr.first_seen,
+    custom: body.kind === "waitlist" ? { list: body.list } : { kind: body.kind },
+  });
+}
+
 export async function POST(req: Request) {
   let body: Lead;
   try {
@@ -70,7 +98,8 @@ export async function POST(req: Request) {
 
   try {
     const via = await entregar(record);
-    console.log(`[lead] ${record.id} ${record.kind} ${correo} → ${via}`);
+    const meta = await conversionMeta(req, body);
+    console.log(`[lead] ${record.id} ${record.kind} ${correo} → ${via} · ${meta}`);
     return NextResponse.json({ ok: true, id: record.id });
   } catch (e) {
     console.error("[lead] error", e);

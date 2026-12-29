@@ -67,11 +67,6 @@ export default function GlosarioPage() {
               <dt className="flex items-start gap-4">
                 <span>
                   <span className="font-display block text-2xl font-medium tracking-[-0.02em]">{t.termino}</span>
-                  {t.pendiente && (
-                    <span className="mt-2 inline-block rounded-full bg-white/[0.05] px-2.5 py-0.5 font-mono text-[11px] text-white/40 ring-1 ring-white/10">
-                      por confirmar
-                    </span>
-                  )}
                 </span>
               </dt>
               <dd className="max-w-[44rem]">

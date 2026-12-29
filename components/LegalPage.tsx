@@ -1,8 +1,8 @@
 import SubNav from "./SubNav";
-import { Container, Pending } from "./ui";
+import { Container } from "./ui";
 
-/* Páginas legales maquetadas. El texto definitivo lo manda Marketing; mientras,
-   cada apartado queda marcado como pendiente para que no se publique vacío. */
+/* Páginas legales maquetadas. El texto definitivo lo manda Marketing (30 dic);
+   se reemplazan las secciones de cada página cuando llegue. */
 export default function LegalPage({
   title,
   updated,
@@ -21,9 +21,6 @@ export default function LegalPage({
           <h1 className="font-display mt-4 text-[clamp(2rem,4.4vw,3.2rem)] leading-[1.05] font-medium tracking-[-0.035em]">
             {title}
           </h1>
-          <div className="mt-4">
-            <Pending>texto legal pendiente de Marketing</Pending>
-          </div>
           <div className="mt-10 flex flex-col gap-8">
             {sections.map((s, i) => (
               <section key={s.h}>

@@ -3,7 +3,7 @@
 import { useState, type FormEvent } from "react";
 import { BeamInput } from "./BeamField";
 import { ArrowIcon, AvisoPrivacidad, btnPrimary } from "./ui";
-import { getAttribution, track } from "@/lib/tracking";
+import { consentimiento, getAttribution, nuevoEventId, track } from "@/lib/tracking";
 
 /* /calculadora · "Recibe tu resultado por correo": el gancho de la auditoría.
    Manda el correo y los valores de la calculadora a /api/leads. */
@@ -14,6 +14,7 @@ export default function CalcEmailForm({ valores }: { valores: { preset: string; 
     e.preventDefault();
     const fd = new FormData(e.currentTarget);
     setState("sending");
+    const eventId = nuevoEventId();
     try {
       const res = await fetch("/api/leads", {
         method: "POST",
@@ -21,6 +22,8 @@ export default function CalcEmailForm({ valores }: { valores: { preset: string; 
         body: JSON.stringify({
           kind: "waitlist",
           list: "calculadora",
+          event_id: eventId,
+          consent: consentimiento(),
           calculadora: valores,
           contacto: { correo: fd.get("correo") },
           attribution: getAttribution(),
@@ -28,7 +31,7 @@ export default function CalcEmailForm({ valores }: { valores: { preset: string; 
         }),
       });
       if (!res.ok) throw new Error(String(res.status));
-      track("resultado_compartido", { via: "correo", page: window.location.pathname });
+      track("resultado_compartido", { via: "correo", page: window.location.pathname, event_id: eventId });
       setState("done");
     } catch {
       setState("error");

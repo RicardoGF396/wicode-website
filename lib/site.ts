@@ -34,6 +34,15 @@ export const site = {
   },
 } as const;
 
+/* Horario y tiempos de respuesta del Centro de atención.
+   PENDIENTE de Marketing (30 dic). Mientras sea null, el bloque no se
+   muestra. Borrador interno para cuando confirmen:
+     horario: "lunes a viernes · 9:00 a 18:00"
+     tiempos: error que detiene la operación · respuesta en 2 h /
+              error sin paro · 1 día hábil / cambio · cotización en
+              3 días hábiles / duda · mismo día */
+export const atencion: { horario: string; tiempos: string[] } | null = null;
+
 /* URL pública (canonical, sitemap, Open Graph). */
 export const siteUrl = (process.env.NEXT_PUBLIC_SITE_URL ?? "https://wicode.com.mx").replace(/\/$/, "");
 

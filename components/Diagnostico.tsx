@@ -21,7 +21,7 @@ import {
   type Prefill,
   type Step,
 } from "@/lib/diagnostico";
-import { calConfig, getAttribution, track } from "@/lib/tracking";
+import { calConfig, consentimiento, getAttribution, guardarContacto, nuevoEventId, track } from "@/lib/tracking";
 import { site, whatsappHref } from "@/lib/site";
 
 /* Diagnóstico wicode · v1 por pasos (estructura tipo Duolingo, estética del
@@ -102,8 +102,11 @@ export default function Diagnostico() {
   const enviar = useCallback(async () => {
     setStatus("sending");
     const mapa = derivarMapa(answers).map((m) => m.id);
+    const eventId = nuevoEventId();
     const payload = {
       kind: "diagnostico",
+      event_id: eventId,
+      consent: consentimiento(),
       answers,
       contacto,
       califica: califica(answers),
@@ -123,7 +126,8 @@ export default function Diagnostico() {
       const data = (await res.json()) as { id?: string };
       setLeadId(data.id ?? null);
       setStatus("idle");
-      track("diagnostico_completo", { califica: payload.califica, modulos: mapa.length });
+      guardarContacto({ correo: contacto.correo, whatsapp: contacto.whatsapp, nombre: contacto.nombre });
+      track("diagnostico_completo", { califica: payload.califica, modulos: mapa.length, event_id: eventId });
       setProcessing(true);
       go(i + 1, 1);
       window.setTimeout(() => setProcessing(false), reduce ? 300 : 2400);
@@ -631,11 +635,11 @@ function Resultado({
         ) : (
           <>
             <h2 className="font-display mt-3 text-2xl font-medium tracking-tight">
-              Empecemos por el mapa y la guía.
+              Empecemos por el mapa.
             </h2>
             <p className="mt-2 text-[15px] text-white/55">
-              Junto con el PDF te mandamos la guía de las 5 señales para saber cuándo conviene dar el paso. Cuando
-              estés listo, nos escribes y lo vemos.
+              Con el PDF ves qué conviene ordenar primero y qué puede esperar. Cuando estés listo, nos escribes y
+              lo vemos.
             </p>
             <div className="mt-6 flex flex-wrap gap-3">
               <button type="button" onClick={onCerrar} className={btnPrimary}>

@@ -31,7 +31,29 @@ export type Caso = {
   imagen?: string;
 };
 
-export const CASOS: Caso[] = [
+/* Casos que se publican. Marketing (Alexa) confirma la lista final: se
+   publican solo los que tengan reto real, resultado medible, capturas y
+   permiso del cliente. Para ocultar uno, quítalo de aquí: deja de salir en
+   la home, /casos, el sitemap, wi y su página da 404, pero sus datos se
+   quedan abajo para cuando su material esté listo.
+   Ojo: "yumen" e "ijp" los usan las landings de pauta
+   (/software-a-la-medida e /ia-para-empresas). */
+export const PUBLICADOS: string[] = [
+  "yumen",
+  "carnicerias-chuy",
+  "ijp",
+  "isseg",
+  "crossmotion",
+  "atentik",
+  "get-green",
+  "common",
+  "stoever",
+  "ademeba",
+  "tap-industrial",
+  "agape",
+];
+
+const TODOS: Caso[] = [
   {
     slug: "yumen",
     imagen: "/casos/yumen.jpg",
@@ -271,6 +293,9 @@ export const CASOS: Caso[] = [
     plataformas: ["web"],
   },
 ];
+
+/** Solo los casos publicados (ver PUBLICADOS). */
+export const CASOS: Caso[] = TODOS.filter((c) => PUBLICADOS.includes(c.slug));
 
 export const CASOS_HOME = CASOS.filter((c) => c.destacado && c.destacado <= 3).sort(
   (a, b) => (a.destacado ?? 9) - (b.destacado ?? 9),

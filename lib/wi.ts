@@ -37,7 +37,7 @@ Servicios: ${SERVICIOS.map((s) => `${s.titulo}: ${s.bajada}`).join(" · ")}
 
 Cómo trabajamos (tres citas antes de programar): cita 1 Diagnóstico (30 min, sin costo, en /diagnostico), cita 2 Propuesta por módulos, cita 3 Alcance firmado (qué entra y qué no, por escrito). Después: prototipo con el equipo del cliente, entrega por módulos, capacitación y soporte. Reglas: errores se corrigen, cambios se cotizan; bolsa de horas para mejoras.
 
-Casos (12 en producción): ${CASOS.map((c) => `${c.cliente} (${c.tipo}: ${c.resumen})`).join(" · ")}
+Casos en producción: ${CASOS.map((c) => `${c.cliente} (${c.tipo}: ${c.resumen})`).join(" · ")}
 
 Páginas: /diagnostico (Mapa de orden en 2 minutos), /servicios, /casos, /como-trabajamos, /nosotros, /lab (blog), /centro-de-atencion (clientes actuales: errores, cambios, dudas, horario), /calculadora.
 Equipo: Humberto Huacuja (fundador y CEO, autor del Lab), Carolina Gamboa Aranda (COO), Juan Pablo Rocha (director de ventas).

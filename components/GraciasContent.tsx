@@ -4,10 +4,10 @@ import { useEffect } from "react";
 import { useSearchParams } from "next/navigation";
 import { ArrowIcon, CheckIcon, btnGhost, btnPrimary } from "./ui";
 import { site, whatsappHref } from "@/lib/site";
-import { track } from "@/lib/tracking";
+import { consentimiento, leerContacto, nuevoEventId, track } from "@/lib/tracking";
 
 /* Contenido de /gracias. Variantes por query:
-   c=1 califica (cita 1) · c=0 recibe mapa y guía · cita=1 ya reservó en Cal.com.
+   c=1 califica (cita 1) · c=0 recibe el mapa · cita=1 ya reservó en Cal.com.
    Dispara la conversión "lead" una sola vez; GTM la reparte a GA4, Google Ads,
    Meta y LinkedIn. */
 export default function GraciasContent() {
@@ -24,8 +24,26 @@ export default function GraciasContent() {
       /* sin storage: dispara igual */
     }
     track("lead", { califica, cita, page: "/gracias" });
-    /* Conversión principal de la pauta: la cita confirmada en Cal.com. */
-    if (cita) track("cita_agendada", { page: "/gracias" });
+    /* Conversión principal de la pauta: la cita confirmada en Cal.com.
+       Va al Pixel (vía GTM) y a la API de conversiones con el mismo event_id. */
+    if (cita) {
+      const eventId = nuevoEventId();
+      track("cita_agendada", { page: "/gracias", event_id: eventId });
+      fetch("/api/conversion", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        keepalive: true,
+        body: JSON.stringify({
+          evento: "Schedule",
+          event_id: eventId,
+          consent: consentimiento(),
+          contacto: leerContacto(),
+          url: window.location.href,
+        }),
+      }).catch(() => {
+        /* la conversión del navegador ya salió */
+      });
+    }
   }, [califica, cita]);
 
   const pasos = cita
@@ -42,7 +60,7 @@ export default function GraciasContent() {
         ]
       : [
           "Te mandamos tu Mapa de orden en PDF a tu correo.",
-          "Va acompañado de la guía de las 5 señales.",
+          "Ahí ves qué conviene ordenar primero y qué puede esperar.",
           "Cuando quieras dar el paso, escríbenos: seguimos aquí.",
         ];
 

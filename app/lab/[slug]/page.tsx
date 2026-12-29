@@ -12,7 +12,7 @@ import LabCard from "@/components/LabCard";
 import Cierre from "@/components/Cierre";
 import { LabCoverFor } from "@/components/LabCovers";
 import { WaitlistForm } from "@/components/forms";
-import { ArrowIcon, Container, Pending, btnPrimary } from "@/components/ui";
+import { ArrowIcon, Container, btnPrimary } from "@/components/ui";
 import { ARTICULOS, fechaLarga, getArticulo, getAutor, indice, minutosLectura, relacionados } from "@/lib/lab";
 import { site, siteUrl } from "@/lib/site";
 
@@ -112,11 +112,6 @@ async function Cuerpo({ params }: { params: Promise<{ slug: string }> }) {
           <article className="min-w-0 max-w-[860px]">
             {/* ---- Encabezado ---- */}
             <header>
-              {a.draft && (
-                <div className="mb-5">
-                  <Pending>borrador de muestra · texto final de Marketing</Pending>
-                </div>
-              )}
               <h1 className="font-display max-w-[18ch] text-[clamp(2.2rem,4.6vw,3.6rem)] leading-[1.04] font-medium tracking-[-0.035em] text-balance text-white">
                 {a.titulo}
               </h1>

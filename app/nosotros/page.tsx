@@ -8,7 +8,7 @@ import Navbar from "@/components/Navbar";
 import SectionHeader from "@/components/SectionHeader";
 import PipelineHistoria from "@/components/PipelineHistoria";
 import Cierre from "@/components/Cierre";
-import { Container, Pending } from "@/components/ui";
+import { Container } from "@/components/ui";
 import { EQUIPO } from "@/lib/equipo";
 
 export const metadata: Metadata = {
@@ -49,10 +49,6 @@ export default function NosotrosPage() {
       <PipelineHistoria />
 
       <Container className="pb-20">
-        <p className="-mt-14 text-xs text-white/35 sm:-mt-16 lg:-mt-20">
-          Historia y fechas <Pending>texto final de Marketing</Pending>
-        </p>
-
         {/* wi = nosotros */}
         <section className="mt-16 grid gap-8 rounded-[28px] border border-white/[0.08] bg-[#0e0e0d] p-6 sm:p-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:items-center">
           <div>

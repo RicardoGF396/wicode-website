@@ -16,7 +16,7 @@ export default function WhatsAppButton() {
       target={external ? "_blank" : undefined}
       rel={external ? "noreferrer noopener" : undefined}
       aria-label="Escríbenos por WhatsApp"
-      title={external ? "WhatsApp" : "WhatsApp (número por confirmar)"}
+      title="WhatsApp"
       className="group fixed right-4 bottom-4 z-50 inline-flex h-12 items-center gap-2.5 rounded-full bg-nav pr-4 pl-1.5 text-sm font-medium text-white shadow-[0_14px_40px_-14px_rgb(0_0_0/0.7)] ring-1 ring-white/10 transition-[transform,background-color] hover:-translate-y-0.5 hover:bg-[#2a2a28] sm:right-6 sm:bottom-6"
     >
       <span className="grid size-9 place-items-center rounded-full bg-[#25D366] text-[#062b14]">

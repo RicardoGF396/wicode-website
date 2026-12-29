@@ -2,7 +2,7 @@
 
 import { useState, type FormEvent } from "react";
 import { ArrowIcon, AvisoPrivacidad, btnPrimary, field } from "./ui";
-import { getAttribution, track } from "@/lib/tracking";
+import { consentimiento, getAttribution, nuevoEventId, track } from "@/lib/tracking";
 
 /* Formularios cortos del sitio. Envían a /api/leads (destino provisional:
    webhook o archivo local; ver app/api/leads/route.ts) con el origen del
@@ -14,7 +14,12 @@ async function enviarLead(payload: Record<string, unknown>) {
   const res = await fetch("/api/leads", {
     method: "POST",
     headers: { "content-type": "application/json" },
-    body: JSON.stringify({ ...payload, attribution: getAttribution(), page: window.location.pathname }),
+    body: JSON.stringify({
+      ...payload,
+      attribution: getAttribution(),
+      consent: consentimiento(),
+      page: window.location.pathname,
+    }),
   });
   if (!res.ok) throw new Error(String(res.status));
   return (await res.json()) as { id?: string };
@@ -97,13 +102,15 @@ export function WaitlistForm({
     e.preventDefault();
     const fd = new FormData(e.currentTarget);
     setState("sending");
+    const eventId = nuevoEventId();
     try {
       await enviarLead({
         kind: "waitlist",
         list,
+        event_id: eventId,
         contacto: { nombre: fd.get("nombre") ?? "", correo: fd.get("correo") },
       });
-      track("sign_up", { list, page: window.location.pathname });
+      track("sign_up", { list, page: window.location.pathname, event_id: eventId });
       setState("done");
     } catch {
       setState("error");

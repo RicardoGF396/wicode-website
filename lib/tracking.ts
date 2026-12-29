@@ -80,3 +80,47 @@ export function calConfig(): string {
   }
   return JSON.stringify(cfg);
 }
+
+/* ---- API de conversiones de Meta: deduplicación con el Pixel ----
+   El mismo event_id viaja al dataLayer (GTM lo pasa al Pixel como eventID)
+   y al servidor (/api/leads, /api/conversion), que lo manda a Meta. Así Meta
+   cuenta una sola conversión aunque llegue por los dos lados. */
+export function nuevoEventId(): string {
+  try {
+    return crypto.randomUUID();
+  } catch {
+    return `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`;
+  }
+}
+
+/* "all" si el visitante aceptó cookies de medición en el banner. */
+export function consentimiento(): string | null {
+  if (typeof window === "undefined") return null;
+  try {
+    return window.localStorage.getItem("wicode_consent");
+  } catch {
+    return null;
+  }
+}
+
+/* Contacto del diagnóstico, para que la cita (Schedule) llegue a Meta con
+   correo y teléfono (se cifran en el servidor). Dura la visita. */
+type ContactoBasico = { correo?: string; whatsapp?: string; nombre?: string };
+const CONTACTO_KEY = "wicode_contacto";
+
+export function guardarContacto(c: ContactoBasico) {
+  try {
+    window.sessionStorage.setItem(CONTACTO_KEY, JSON.stringify(c));
+  } catch {
+    /* sin storage */
+  }
+}
+
+export function leerContacto(): ContactoBasico {
+  if (typeof window === "undefined") return {};
+  try {
+    return JSON.parse(window.sessionStorage.getItem(CONTACTO_KEY) ?? "{}") as ContactoBasico;
+  } catch {
+    return {};
+  }
+}
