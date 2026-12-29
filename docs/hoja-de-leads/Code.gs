@@ -28,6 +28,9 @@ const COLUMNAS = [
   "WhatsApp",
   "Califica",
   "Resumen",
+  "Cita",
+  "Link de la llamada",
+  "Reserva (Cal.com)",
   "Página",
   "Fuente (utm_source)",
   "Medio (utm_medium)",
@@ -42,6 +45,13 @@ const COLUMNAS = [
   "Notas",
   "JSON completo",
 ];
+
+/* Formato de las columnas de fecha: Apps Script pone su propio formato al
+   escribir una fecha, así que lo reaplicamos en cada fila que toca. */
+const FORMATOS = {
+  Fecha: "dd/mm/yyyy hh:mm",
+  Cita: "ddd dd/mm/yyyy hh:mm",
+};
 
 /* Etiquetas legibles de las respuestas del diagnóstico (lib/diagnostico.ts). */
 const ETIQUETAS = {
@@ -201,10 +211,12 @@ const EVENTOS_CITA = {
   BOOKING_CANCELLED: "Cancelada",
 };
 
-/* Cita nueva: agrega una fila "cita" y pasa a "Cita agendada" el lead del
-   sitio con el mismo correo, si sigue en "Nuevo" o "Contactado".
-   Reagendada o cancelada: actualiza la fila de esa cita. Al reagendar, Cal.com
-   le da un uid nuevo y manda el anterior en fromReschedule/rescheduleUid. */
+/* Cita nueva: agrega una fila "cita" y, si hay un lead del sitio con el mismo
+   correo (en "Nuevo" o "Contactado"), lo pasa a "Cita agendada" y le copia la
+   fecha, el link de la llamada y el de la reserva.
+   Reagendada o cancelada: actualiza la fila de la cita y la del lead ligado.
+   Al reagendar, Cal.com da un uid nuevo y manda el anterior en
+   fromReschedule/rescheduleUid. */
 function guardarCita(d) {
   const p = d.payload || {};
   const asistente = (p.attendees && p.attendees[0]) || {};
@@ -218,62 +230,86 @@ function guardarCita(d) {
   const m = p.metadata || {};
   const folio = String(p.uid || p.bookingId || "");
   const correo = asistente.email || valor("email");
-  const inicio = p.startTime ? Utilities.formatDate(new Date(p.startTime), "America/Mexico_City", "dd/MM/yyyy HH:mm") : "";
-  const estatus = { BOOKING_CANCELLED: "Cita cancelada" }[d.triggerEvent] || "Cita agendada";
-  const evento = EVENTOS_CITA[d.triggerEvent];
-  const meet = (p.metadata && p.metadata.videoCallUrl) || (p.videoCallData && p.videoCallData.url) || "";
+  const cancelada = d.triggerEvent === "BOOKING_CANCELLED";
+  const estatus = cancelada ? "Cita cancelada" : "Cita agendada";
   const res = [
-    evento + ": " + inicio,
+    EVENTOS_CITA[d.triggerEvent],
     p.eventTypeTitle || p.title,
+    p.length ? p.length + " min" : "",
     p.additionalNotes || valor("notes"),
-    d.triggerEvent === "BOOKING_CANCELLED" && p.cancellationReason ? "Motivo: " + p.cancellationReason : "",
-    meet ? "Meet: " + meet : "",
+    cancelada && p.cancellationReason ? "Motivo: " + p.cancellationReason : "",
   ]
     .filter(Boolean)
     .join(" · ");
 
+  // Columnas de la cita: también se copian a la fila del lead del sitio.
+  const cita = {
+    Cita: p.startTime ? new Date(p.startTime) : "",
+    "Link de la llamada": (m.videoCallUrl || (p.videoCallData && p.videoCallData.url) || "").trim(),
+    "Reserva (Cal.com)": folio ? "https://app.cal.com/booking/" + folio : "",
+  };
+
   const h = hoja();
   const enc = encabezados(h);
   const previos = [p.fromReschedule, p.rescheduleUid, folio].filter(Boolean).map(String);
-  let existente = 0;
-  for (const uid of previos) {
-    existente = buscarFila(h, enc, "Folio", uid);
-    if (existente) break;
-  }
+  const buscarUno = (columna, valores) => {
+    for (const v of valores) {
+      const f = buscarFila(h, enc, columna, v);
+      if (f) return f;
+    }
+    return 0;
+  };
+
+  const existente = buscarUno("Folio", previos);
   if (existente) {
-    escribir(h, enc, existente, { Folio: folio, Estatus: estatus, Resumen: res, "JSON completo": json(d) });
-    return;
+    escribir(h, enc, existente, Object.assign({ Folio: folio, Estatus: estatus, Resumen: res, "JSON completo": json(d) }, cita));
+  } else {
+    agregar(
+      Object.assign(
+        {
+          Folio: folio,
+          Fecha: fecha(d.createdAt),
+          Tipo: "cita",
+          Estatus: estatus,
+          Nombre: asistente.name || valor("name"),
+          Empresa: valor("empresa") || valor("company"),
+          Correo: correo,
+          WhatsApp: valor("attendeePhoneNumber") || valor("phone") || asistente.phoneNumber,
+          Resumen: res,
+          "Fuente (utm_source)": t.utm_source || m.utm_source,
+          "Medio (utm_medium)": t.utm_medium || m.utm_medium,
+          "Campaña (utm_campaign)": t.utm_campaign || m.utm_campaign,
+          "Término (utm_term)": t.utm_term || m.utm_term,
+          "Contenido (utm_content)": t.utm_content || m.utm_content,
+          gclid: m.gclid,
+          fbclid: m.fbclid,
+        },
+        cita
+      ),
+      d
+    );
   }
 
-  agregar(
-    {
-      Folio: folio,
-      Fecha: fecha(d.createdAt),
-      Tipo: "cita",
-      Estatus: estatus,
-      Nombre: asistente.name || valor("name"),
-      Empresa: valor("empresa") || valor("company"),
-      Correo: correo,
-      WhatsApp: valor("attendeePhoneNumber") || valor("phone") || asistente.phoneNumber,
-      Resumen: res,
-      "Fuente (utm_source)": t.utm_source || m.utm_source,
-      "Medio (utm_medium)": t.utm_medium || m.utm_medium,
-      "Campaña (utm_campaign)": t.utm_campaign || m.utm_campaign,
-      "Término (utm_term)": t.utm_term || m.utm_term,
-      "Contenido (utm_content)": t.utm_content || m.utm_content,
-      gclid: m.gclid,
-      fbclid: m.fbclid,
-    },
-    d
-  );
-
-  if (d.triggerEvent === "BOOKING_CREATED" && correo) {
-    const fila = buscarFila(h, enc, "Correo", correo, (row) => {
-      const tipo = row[enc["Tipo"]];
+  // Lead del sitio ligado a esta cita: primero por la reserva (reagendas y
+  // cancelaciones), y en una cita nueva, por el correo.
+  const noEsCita = (row) => row[enc["Tipo"]] !== "cita";
+  let lead = 0;
+  for (const uid of previos) {
+    lead = buscarFila(h, enc, "Reserva (Cal.com)", "https://app.cal.com/booking/" + uid, noEsCita);
+    if (lead) break;
+  }
+  if (!lead && d.triggerEvent === "BOOKING_CREATED" && correo) {
+    lead = buscarFila(h, enc, "Correo", correo, (row) => {
       const est = row[enc["Estatus"]];
-      return tipo !== "cita" && (est === "Nuevo" || est === "Contactado" || est === "");
+      return noEsCita(row) && (est === "Nuevo" || est === "Contactado" || est === "");
     });
-    if (fila) escribir(h, enc, fila, { Estatus: "Cita agendada" });
+  }
+  if (lead) {
+    const cambios = Object.assign({}, cita);
+    const actual = enc["Estatus"] !== undefined ? h.getRange(lead, enc["Estatus"] + 1).getValues()[0][0] : "";
+    // Solo movemos el estatus si el equipo no lo ha avanzado (propuesta, ganado…).
+    if (["Nuevo", "Contactado", "", "Cita agendada", "Cita cancelada"].indexOf(actual) !== -1) cambios.Estatus = estatus;
+    escribir(h, enc, lead, cambios);
   }
 }
 
@@ -312,6 +348,13 @@ function agregar(fila, original) {
     if (enc[k] !== undefined) valores[enc[k]] = limpiar(fila[k]);
   });
   h.appendRow(valores);
+  formatear(h, enc, h.getLastRow(), fila);
+}
+
+function formatear(h, enc, fila, cambios) {
+  Object.keys(FORMATOS).forEach((k) => {
+    if (enc[k] !== undefined && cambios[k] instanceof Date) h.getRange(fila, enc[k] + 1).setNumberFormat(FORMATOS[k]);
+  });
 }
 
 /* Última fila (número de fila de la hoja) cuyo `columna` vale `valor`. */
@@ -331,6 +374,7 @@ function escribir(h, enc, fila, cambios) {
   Object.keys(cambios).forEach((k) => {
     if (enc[k] !== undefined) h.getRange(fila, enc[k] + 1).setValue(limpiar(cambios[k]));
   });
+  formatear(h, enc, fila, cambios);
 }
 
 /* ---------- Utilidades ---------- */

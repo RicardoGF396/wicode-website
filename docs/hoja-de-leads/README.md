@@ -54,9 +54,10 @@ En Cal.com → **Settings → Developer → Webhooks → New**:
 - Subscriber URL: la misma URL de webhook (con `?key=`).
 - Eventos: `Booking Created`, `Booking Rescheduled`, `Booking Cancelled`.
 
-Cada cita nueva agrega una fila `Tipo = cita`, y el lead del sitio con el mismo
-correo pasa a `Cita agendada` (solo si estaba en `Nuevo` o `Contactado`).
-Reagendar o cancelar actualiza la fila de esa cita, no crea otra.
+Cada cita nueva agrega una fila `Tipo = cita` con su día y hora, el link de
+Meet y el de la reserva. El lead del sitio con el mismo correo (si estaba en
+`Nuevo` o `Contactado`) pasa a `Cita agendada` y recibe esos mismos datos.
+Reagendar o cancelar actualiza las dos filas, no crea otra.
 
 ## Columnas
 
@@ -72,6 +73,9 @@ o agregar otras sin romperlo. No toca `Responsable` ni `Notas`.
 | Nombre, Empresa, Correo, WhatsApp | Contacto |
 | Califica | Solo diagnóstico: `No` si marcó menos de $150 mil |
 | Resumen | Las respuestas en una línea (diagnóstico, caos, soporte, lista, calculadora, cita) |
+| Cita | Día y hora de la llamada (CDMX) |
+| Link de la llamada | Liga de Google Meet para entrar directo |
+| Reserva (Cal.com) | Página de la reserva en Cal.com, para reagendar o cancelar |
 | Página | Dónde envió el formulario |
 | utm_*, gclid, fbclid, Landing, Referrer | Origen del visitante |
 | Responsable, Notas | Para el equipo |
