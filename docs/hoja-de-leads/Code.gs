@@ -209,7 +209,11 @@ function guardarCita(d) {
   const p = d.payload || {};
   const asistente = (p.attendees && p.attendees[0]) || {};
   const r = p.responses || {};
-  const valor = (k) => (r[k] && (r[k].value !== undefined ? r[k].value : r[k])) || "";
+  // Cal.com manda cada campo como { label, value }; los ocultos llegan sin value.
+  const valor = (k) => {
+    const v = r[k] && typeof r[k] === "object" ? r[k].value : r[k];
+    return typeof v === "string" || typeof v === "number" ? String(v) : "";
+  };
   const t = p.tracking || {};
   const m = p.metadata || {};
   const folio = String(p.uid || p.bookingId || "");
@@ -217,7 +221,16 @@ function guardarCita(d) {
   const inicio = p.startTime ? Utilities.formatDate(new Date(p.startTime), "America/Mexico_City", "dd/MM/yyyy HH:mm") : "";
   const estatus = { BOOKING_CANCELLED: "Cita cancelada" }[d.triggerEvent] || "Cita agendada";
   const evento = EVENTOS_CITA[d.triggerEvent];
-  const res = [evento + ": " + inicio, p.title, valor("notes")].filter(Boolean).join(" · ");
+  const meet = (p.metadata && p.metadata.videoCallUrl) || (p.videoCallData && p.videoCallData.url) || "";
+  const res = [
+    evento + ": " + inicio,
+    p.eventTypeTitle || p.title,
+    p.additionalNotes || valor("notes"),
+    d.triggerEvent === "BOOKING_CANCELLED" && p.cancellationReason ? "Motivo: " + p.cancellationReason : "",
+    meet ? "Meet: " + meet : "",
+  ]
+    .filter(Boolean)
+    .join(" · ");
 
   const h = hoja();
   const enc = encabezados(h);
@@ -239,6 +252,7 @@ function guardarCita(d) {
       Tipo: "cita",
       Estatus: estatus,
       Nombre: asistente.name || valor("name"),
+      Empresa: valor("empresa") || valor("company"),
       Correo: correo,
       WhatsApp: valor("attendeePhoneNumber") || valor("phone") || asistente.phoneNumber,
       Resumen: res,
