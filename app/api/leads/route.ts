@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { appendFile, mkdir } from "node:fs/promises";
 import { enviarMeta, type EventoMeta } from "@/lib/metaCapi";
-import { correoCalculadora, enviarCorreo, type ValoresCalculadora } from "@/lib/correo";
+import { avisoEquipo, correoCalculadora, enviarCorreo, equipo, type ValoresCalculadora } from "@/lib/correo";
 
 /* Leads del sitio (Diagnóstico, Centro de atención, listas de espera).
    Valida, agrega marca de tiempo y origen, y manda al destino provisional:
@@ -34,6 +34,10 @@ async function entregar(record: Record<string, unknown>) {
       body: JSON.stringify(record),
     });
     if (!res.ok) throw new Error(`webhook ${res.status}`);
+    /* Apps Script responde 200 aunque rechace (llave mala, JSON roto):
+       el resultado real viene en el cuerpo, { ok: false, error }. */
+    const out = (await res.json().catch(() => null)) as { ok?: boolean; error?: string } | null;
+    if (out?.ok === false) throw new Error(`webhook rechazó: ${out.error ?? "?"}`);
     return "webhook";
   }
   if (process.env.NODE_ENV !== "production") {
@@ -82,6 +86,20 @@ async function correoAutomatico(body: Lead, correo: string) {
   return "correo:no-aplica";
 }
 
+/* Cada cliente que pregunta (diagnóstico, contacto, Centro de atención) llega
+   por correo al equipo (CORREO_EQUIPO); al responder, contestan al cliente.
+   Si este aviso falla, el lead ya quedó guardado: no se marca error. */
+async function avisarEquipo(record: { id: string; kind: string } & Lead, correo: string) {
+  if (!["diagnostico", "contacto", "soporte"].includes(record.kind)) return "aviso:no-aplica";
+  try {
+    const a = avisoEquipo(record);
+    return (await enviarCorreo({ para: equipo(), ...a, categoria: `aviso-${record.kind}`, responderA: [correo] })).replace("correo", "aviso");
+  } catch (e) {
+    console.error("[lead] aviso al equipo falló", e);
+    return "aviso:error";
+  }
+}
+
 export async function POST(req: Request) {
   let body: Lead;
   try {
@@ -112,7 +130,8 @@ export async function POST(req: Request) {
     const via = await entregar(record);
     const meta = await conversionMeta(req, body);
     const mail = await correoAutomatico(body, correo);
-    console.log(`[lead] ${record.id} ${record.kind} ${correo} → ${via} · ${meta} · ${mail}`);
+    const aviso = await avisarEquipo(record, correo);
+    console.log(`[lead] ${record.id} ${record.kind} ${correo} → ${via} · ${meta} · ${mail} · ${aviso}`);
     return NextResponse.json({ ok: true, id: record.id });
   } catch (e) {
     console.error("[lead] error", e);

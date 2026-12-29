@@ -4,13 +4,30 @@ import { siteUrl } from "@/lib/site";
      SENDGRID_API_KEY   llave con permiso "Mail Send"
      SENDGRID_FROM      opcional: remitente verificado (por defecto soporte@wicode.com.mx)
      SENDGRID_FROM_NAME opcional: nombre del remitente (por defecto "wicode")
+     CORREO_EQUIPO      opcional: a quién llegan las respuestas de los clientes y
+                        los avisos de leads, separados por coma (por defecto
+                        soporte@wicode.com.mx y ricardo.gonzalez@wicode.com.mx)
    Sin SENDGRID_API_KEY no manda nada. El remitente tiene que estar verificado
    en SendGrid (Sender Authentication). */
 
 const FROM = () => process.env.SENDGRID_FROM ?? "soporte@wicode.com.mx";
 const FROM_NAME = () => process.env.SENDGRID_FROM_NAME ?? "wicode";
 
-type Correo = { para: string; asunto: string; html: string; texto: string; categoria: string };
+export const equipo = () =>
+  (process.env.CORREO_EQUIPO ?? "soporte@wicode.com.mx,ricardo.gonzalez@wicode.com.mx")
+    .split(",")
+    .map((e) => e.trim())
+    .filter(Boolean);
+
+type Correo = {
+  para: string | string[];
+  asunto: string;
+  html: string;
+  texto: string;
+  categoria: string;
+  /** A quién va la respuesta. Por defecto, al equipo (CORREO_EQUIPO). */
+  responderA?: string[];
+};
 
 export async function enviarCorreo(c: Correo): Promise<"correo:ok" | "correo:sin-config"> {
   const key = process.env.SENDGRID_API_KEY;
@@ -19,9 +36,10 @@ export async function enviarCorreo(c: Correo): Promise<"correo:ok" | "correo:sin
     method: "POST",
     headers: { authorization: `Bearer ${key}`, "content-type": "application/json" },
     body: JSON.stringify({
-      personalizations: [{ to: [{ email: c.para }] }],
+      personalizations: [{ to: (Array.isArray(c.para) ? c.para : [c.para]).map((email) => ({ email })) }],
       from: { email: FROM(), name: FROM_NAME() },
-      reply_to: { email: FROM(), name: FROM_NAME() },
+      /* si el cliente contesta, le llega a todo el equipo */
+      reply_to_list: (c.responderA ?? equipo()).map((email) => ({ email })),
       subject: c.asunto,
       content: [
         { type: "text/plain", value: c.texto },
@@ -163,6 +181,82 @@ export function correoCalculadora(v: ValoresCalculadora) {
 </table>
 </body>
 </html>`;
+
+  return { asunto, texto, html };
+}
+
+/* ---- Aviso al equipo: cada cliente que pregunta (diagnóstico, contacto,
+   Centro de atención) llega a CORREO_EQUIPO. Al responder, la respuesta va
+   directo al correo del cliente. ---- */
+
+const esc = (v: unknown) =>
+  String(v ?? "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+
+const TITULO: Record<string, string> = {
+  diagnostico: "Diagnóstico completado",
+  contacto: "Contacto",
+  soporte: "Centro de atención",
+};
+
+type LeadAviso = {
+  id: string;
+  kind: string;
+  contacto?: { nombre?: unknown; empresa?: unknown; correo?: unknown; whatsapp?: unknown };
+  [k: string]: unknown;
+};
+
+export function avisoEquipo(lead: LeadAviso) {
+  const c = lead.contacto ?? {};
+  const attr = (lead.attribution ?? {}) as Record<string, unknown>;
+  const titulo = TITULO[lead.kind] ?? lead.kind;
+  const quien = [c.nombre, c.empresa].filter(Boolean).map(String).join(" · ") || String(c.correo ?? "");
+
+  const filas: [string, unknown][] = [
+    ["Folio", lead.id],
+    ["Nombre", c.nombre],
+    ["Empresa", c.empresa],
+    ["Correo", c.correo],
+    ["WhatsApp", c.whatsapp],
+    ["Tipo", lead.tipo],
+    ["Sistema", lead.sistema],
+    ["Mensaje", lead.caos ?? lead.detalle],
+    ["Califica", lead.califica === undefined ? undefined : lead.califica ? "sí" : "no"],
+    ["Mapa", Array.isArray(lead.mapa) ? lead.mapa.join(", ") : undefined],
+    ["Landing", lead.landing],
+    ["Página", lead.page],
+    ["Origen", [attr.utm_source, attr.utm_medium, attr.utm_campaign].filter(Boolean).join(" / ") || attr.referrer],
+  ];
+  const respuestas =
+    lead.answers && typeof lead.answers === "object"
+      ? Object.entries(lead.answers as Record<string, unknown>).map(
+          ([k, v]) => [k, Array.isArray(v) ? v.join(", ") : v] as [string, unknown],
+        )
+      : [];
+  const visibles = filas.filter(([, v]) => v !== undefined && v !== null && String(v).trim() !== "");
+
+  const asunto = `${titulo} · ${quien}`.slice(0, 150);
+  const texto = [
+    `${titulo} desde wicode.com.mx`,
+    "",
+    ...visibles.map(([k, v]) => `${k}: ${String(v)}`),
+    ...(respuestas.length ? ["", "Respuestas del diagnóstico:", ...respuestas.map(([k, v]) => `${k}: ${String(v)}`)] : []),
+    "",
+    "Responde este correo para contestarle directo al cliente.",
+  ].join("\n");
+
+  const tr = ([k, v]: [string, unknown]) =>
+    `<tr><td style="padding:6px 12px 6px 0;color:#6f6d66;vertical-align:top;white-space:nowrap;">${esc(k)}</td><td style="padding:6px 0;color:#1a1a18;white-space:pre-wrap;">${esc(v)}</td></tr>`;
+  const html = `<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"></head>
+<body style="margin:0;padding:24px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:14px;background:#ffffff;">
+<p style="margin:0 0 16px;font-size:18px;font-weight:600;color:#1a1a18;">${esc(titulo)} desde wicode.com.mx</p>
+<table cellpadding="0" cellspacing="0">${visibles.map(tr).join("")}</table>
+${respuestas.length ? `<p style="margin:20px 0 8px;font-weight:600;color:#1a1a18;">Respuestas del diagnóstico</p><table cellpadding="0" cellspacing="0">${respuestas.map(tr).join("")}</table>` : ""}
+<p style="margin:20px 0 0;color:#6f6d66;">Responde este correo para contestarle directo al cliente.</p>
+</body></html>`;
 
   return { asunto, texto, html };
 }
