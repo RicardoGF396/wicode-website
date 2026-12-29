@@ -7,7 +7,6 @@ import Problema from "@/components/Problema";
 import Servicios from "@/components/Servicios";
 import Proceso from "@/components/Proceso";
 import CasosDestacados from "@/components/CasosDestacados";
-import Opiniones from "@/components/Opiniones";
 import Blog from "@/components/Blog";
 import Cierre from "@/components/Cierre";
 
@@ -18,12 +17,11 @@ export default function Home() {
       <Navbar />
       <Hero />
       <Clients />
-      <Calculadora />
+      <Calculadora compacta />
       <Problema />
       <Servicios />
       <Proceso />
       <CasosDestacados />
-      <Opiniones />
       <Blog />
       <Cierre />
     </main>

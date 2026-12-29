@@ -2,7 +2,6 @@
 
 import { useState } from "react";
 import WicodeLogo from "./WicodeLogo";
-import { ModoToggle } from "./ModoCaos";
 import { site } from "@/lib/site";
 
 const LINKS = [
@@ -48,7 +47,6 @@ export default function Navbar() {
           </ul>
 
           <div className="ml-auto flex items-center gap-1 pl-3 lg:pl-5">
-            <ModoToggle className="mr-1.5 max-sm:hidden" />
             <a
               href="/calculadora"
               className="hidden h-10 items-center rounded-full px-3.5 text-sm leading-none font-medium text-white/80 transition-colors duration-200 hover:text-white xl:flex"

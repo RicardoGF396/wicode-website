@@ -24,6 +24,8 @@ export default function GraciasContent() {
       /* sin storage: dispara igual */
     }
     track("lead", { califica, cita, page: "/gracias" });
+    /* Conversión principal de la pauta: la cita confirmada en Cal.com. */
+    if (cita) track("cita_agendada", { page: "/gracias" });
   }, [califica, cita]);
 
   const pasos = cita

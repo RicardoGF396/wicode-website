@@ -2,24 +2,35 @@
 
 import { usePathname } from "next/navigation";
 import Wi from "./Wi";
+import { ArrowIcon } from "./ui";
 import { site, whatsappHref } from "@/lib/site";
 
-/* Botonera flotante de todo el sitio: WhatsApp (humano) + asistente wi.
-   En celular es una barra fija inferior (auditoría); en escritorio, dos
-   cápsulas abajo a la derecha. En /diagnostico no aparece: ahí wi ya está
-   arriba y el humano se ofrece en la cabecera. */
+/* Botonera flotante de todo el sitio.
+   - Celular: una sola barra fija abajo con "Agenda tu cita" y WhatsApp
+     (antes WhatsApp y wi se encendían juntos y tapaban el contenido). wi vive
+     dentro del Diagnóstico, al que lleva "Agenda tu cita".
+   - Escritorio: dos cápsulas abajo a la derecha, WhatsApp y wi.
+   En /diagnostico no aparece: ahí wi ya está arriba y el humano se ofrece en
+   la cabecera. */
 export default function FloatingDock() {
   const pathname = usePathname();
   if (pathname?.startsWith("/diagnostico")) return null;
   const external = Boolean(site.whatsapp);
   return (
-    <div className="pointer-events-none fixed inset-x-0 bottom-0 z-50 flex flex-col items-end justify-between gap-2 border-t border-white/[0.08] bg-background/90 px-3 py-3 backdrop-blur-md sm:inset-x-auto sm:right-6 sm:bottom-6 sm:justify-end sm:border-0 sm:bg-transparent sm:p-0 sm:backdrop-blur-none">
+    <div className="pointer-events-none fixed inset-x-0 bottom-0 z-50 flex items-center gap-2 border-t border-white/[0.08] bg-background/90 px-3 py-3 backdrop-blur-md sm:inset-x-auto sm:right-6 sm:bottom-6 sm:flex-col sm:items-end sm:border-0 sm:bg-transparent sm:p-0 sm:backdrop-blur-none">
+      <a
+        href={site.agendaUrl}
+        className="pointer-events-auto inline-flex h-12 flex-1 items-center justify-center gap-2 rounded-full bg-white px-5 text-[15px] font-medium text-[#0c0c0d] transition-colors hover:bg-white/85 sm:hidden"
+      >
+        Agenda tu cita
+        <ArrowIcon className="size-4" />
+      </a>
       <a
         href={whatsappHref}
         target={external ? "_blank" : undefined}
         rel={external ? "noreferrer noopener" : undefined}
         aria-label="Escríbenos por WhatsApp"
-        className="group pointer-events-auto inline-flex h-12 items-center gap-2.5 rounded-full bg-nav pr-4 pl-1.5 text-sm font-medium text-white shadow-[0_14px_40px_-14px_rgb(0_0_0/0.7)] ring-1 ring-white/10 transition-[transform,background-color] hover:-translate-y-0.5 hover:bg-[#2a2a28]"
+        className="group pointer-events-auto inline-flex h-12 shrink-0 items-center gap-2.5 rounded-full bg-nav pr-4 pl-1.5 text-sm font-medium text-white shadow-[0_14px_40px_-14px_rgb(0_0_0/0.7)] ring-1 ring-white/10 transition-[transform,background-color] hover:-translate-y-0.5 hover:bg-[#2a2a28]"
       >
         <span className="grid size-9 place-items-center rounded-full bg-[#25D366] text-[#062b14]">
           <svg viewBox="0 0 24 24" className="size-5" fill="currentColor" aria-hidden>
@@ -28,7 +39,7 @@ export default function FloatingDock() {
         </span>
         WhatsApp
       </a>
-      <Wi className="pointer-events-auto" />
+      <Wi className="pointer-events-auto hidden sm:block" />
     </div>
   );
 }

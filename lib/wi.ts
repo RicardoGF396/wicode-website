@@ -89,7 +89,7 @@ const REGLAS: Regla[] = [
   },
   {
     test: /caso|cliente|ejemplo|portafolio|qui[eé]n(es)? trabaja/i,
-    text: "Doce negocios ya trabajan con su sistema: YuMen (distribución), Carnicerías Chuy (rastros y delivery), IJP (logística), ISSEG (tienda en línea y app), entre otros. Los tienes con detalle en /casos. ¿Tu operación se parece a alguna?",
+    text: "Varios negocios ya trabajan con su sistema: YuMen (distribución), Carnicerías Chuy (rastros y delivery), IJP (logística), ISSEG (tienda en línea y app), entre otros. Los tienes con detalle en /casos. ¿Tu operación se parece a alguna?",
     acciones: ["diagnostico"],
   },
   {

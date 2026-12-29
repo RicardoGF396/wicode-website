@@ -21,7 +21,7 @@ import {
   type Prefill,
   type Step,
 } from "@/lib/diagnostico";
-import { getAttribution, track } from "@/lib/tracking";
+import { calConfig, getAttribution, track } from "@/lib/tracking";
 import { site, whatsappHref } from "@/lib/site";
 
 /* Diagnóstico wicode · v1 por pasos (estructura tipo Duolingo, estética del
@@ -555,6 +555,8 @@ function Resultado({
 }) {
   const modulos = derivarMapa(answers);
   const ok = califica(answers);
+  /* solo se pinta en cliente (después de responder): leer sessionStorage aquí es seguro */
+  const calCfg = calConfig();
   const hoy = STEPS.find((s) => s.id === "hoy");
   const hoyLabel =
     hoy && hoy.kind === "single" ? hoy.options.find((o) => o.value === answers.hoy)?.label ?? answers.hoyOtro : undefined;
@@ -614,7 +616,7 @@ function Resultado({
               <button
                 type="button"
                 data-cal-link={hasCal ? site.calLink : undefined}
-                data-cal-config='{"theme":"dark"}'
+                data-cal-config={calCfg}
                 onClick={onAgendar}
                 className={btnPrimary}
               >

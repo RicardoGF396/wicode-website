@@ -1,7 +1,6 @@
 "use client";
 
 import { useRef } from "react";
-import Link from "next/link";
 import CursorGrid from "./CursorGrid";
 import LaserFlow from "./LaserFlow";
 import AppMockup from "./AppMockup";
@@ -72,29 +71,8 @@ export default function Hero() {
         <div className="relative z-20 mx-auto max-w-[1240px] px-5 pt-28 sm:pt-32 lg:px-10 lg:pt-36">
           {/* Bloque de texto: centrado en móvil, alineado a la izquierda en desktop */}
           <div className="flex flex-col items-center text-center lg:max-w-[640px] lg:items-start lg:text-left">
-          {/* Badge */}
-          <Link
-            href="/lab"
-            className="group animate-appear inline-flex items-center gap-2 rounded-full bg-white/[0.04] py-1.5 pr-3.5 pl-1.5 text-sm ring-1 ring-white/10 backdrop-blur transition-colors hover:bg-white/[0.07] [--appear-y:-8px]"
-          >
-            <span className="rounded-full bg-accent/15 px-2.5 py-0.5 text-xs font-semibold text-accent">
-              Nuevo
-            </span>
-            <span className="text-white/80">The wicode Lab</span>
-            <svg viewBox="0 0 24 24" className="size-3.5 text-white/40 transition-transform group-hover:translate-x-0.5">
-              <path
-                d="m9 6 6 6-6 6"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              />
-            </svg>
-          </Link>
-
-          {/* Título */}
-          <h1 className="font-display mt-6 animate-appear text-[clamp(3rem,7vw,6rem)] leading-[0.98] font-medium tracking-[-0.045em] text-balance [animation-delay:160ms]">
+          {/* Título (la píldora del Lab se quitó: un solo llamado arriba del hero) */}
+          <h1 className="font-display mt-4 animate-appear text-[clamp(3rem,7vw,6rem)] leading-[0.98] font-medium tracking-[-0.045em] text-balance [animation-delay:160ms]">
             Del caos
             <br />
             al sistema

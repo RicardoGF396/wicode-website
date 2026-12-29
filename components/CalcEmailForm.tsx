@@ -3,7 +3,7 @@
 import { useState, type FormEvent } from "react";
 import { BeamInput } from "./BeamField";
 import { ArrowIcon, AvisoPrivacidad, btnPrimary } from "./ui";
-import { getAttribution } from "@/lib/tracking";
+import { getAttribution, track } from "@/lib/tracking";
 
 /* /calculadora · "Recibe tu resultado por correo": el gancho de la auditoría.
    Manda el correo y los valores de la calculadora a /api/leads. */
@@ -28,6 +28,7 @@ export default function CalcEmailForm({ valores }: { valores: { preset: string; 
         }),
       });
       if (!res.ok) throw new Error(String(res.status));
+      track("resultado_compartido", { via: "correo", page: window.location.pathname });
       setState("done");
     } catch {
       setState("error");
@@ -37,7 +38,7 @@ export default function CalcEmailForm({ valores }: { valores: { preset: string; 
   if (state === "done") {
     return (
       <div className="mt-8 rounded-2xl border border-accent/30 bg-accent/[0.07] px-5 py-4">
-        <p className="font-medium">Listo. Te llega el resultado y la guía de las 5 señales.</p>
+        <p className="font-medium">Listo. Te llega tu resultado por correo.</p>
       </div>
     );
   }
@@ -45,7 +46,7 @@ export default function CalcEmailForm({ valores }: { valores: { preset: string; 
   return (
     <form onSubmit={onSubmit} className="mt-8 rounded-[24px] border border-white/[0.08] bg-[#121211] p-5 sm:p-6">
       <p className="font-medium">Recibe tu resultado por correo</p>
-      <p className="mt-1 text-sm text-white/50">Con la guía de las 5 señales de que ya necesitas un sistema.</p>
+      <p className="mt-1 text-sm text-white/50">Para que lo tengas a la mano y lo compartas con tu equipo.</p>
       <div className="mt-4 flex flex-col gap-3 sm:flex-row">
         <BeamInput name="correo" type="email" placeholder="tu@correo.com" autoComplete="email" required className="sm:flex-1" />
         <button type="submit" disabled={state === "sending"} className={`${btnPrimary} shrink-0 disabled:opacity-70`}>

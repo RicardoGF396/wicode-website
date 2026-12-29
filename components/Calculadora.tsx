@@ -9,6 +9,7 @@ import GradientASCII from "./GradientASCII";
 import { ArrowIcon, Container, btnGhost, btnPrimary } from "./ui";
 import HeavyEffect from "./HeavyEffect";
 import { site } from "@/lib/site";
+import { track } from "@/lib/tracking";
 import {
   WICODE_LOGO_PATHS,
   WICODE_LOGO_RATIO,
@@ -86,9 +87,12 @@ async function drawLogo(ctx: CanvasRenderingContext2D, x: number, y: number, wid
 
 export default function Calculadora({
   extra,
+  compacta = false,
 }: {
   /** Bloque opcional bajo los botones (p. ej. "Recibe tu resultado por correo" en /calculadora). */
   extra?: (v: { preset: string; personas: number; horas: number; costo: number }) => ReactNode;
+  /** Home: solo el resultado anual y los tres controles; el detalle vive en /calculadora. */
+  compacta?: boolean;
 } = {}) {
   const [preset, setPreset] = useState<PresetKey>("comercio");
   const [personas, setPersonas] = useState(12);
@@ -97,7 +101,36 @@ export default function Calculadora({
   const [period, setPeriod] = useState<PeriodKey>("anio");
   const [sharing, setSharing] = useState(false);
 
+  /* "Ver el detalle" desde la home trae los valores en la URL: se respetan. */
+  useEffect(() => {
+    const q = new URLSearchParams(window.location.search);
+    const num = (k: string, min: number, max: number) => {
+      const v = Number(q.get(k));
+      return Number.isFinite(v) && v >= min && v <= max ? v : null;
+    };
+    const p = num("personas", 1, 150);
+    const h = num("horas", 0.5, 20);
+    const c = num("costo", 50, 1500);
+    /* lectura única de la URL al montar (no existe en el servidor) */
+    /* eslint-disable react-hooks/set-state-in-effect */
+    if (p !== null) setPersonas(p);
+    if (h !== null) setHoras(h);
+    if (c !== null) setCosto(c);
+    const pr = q.get("preset");
+    if (pr && PRESETS.some((x) => x.k === pr)) setPreset(pr as PresetKey);
+    /* eslint-enable react-hooks/set-state-in-effect */
+  }, []);
+
+  /* Evento "Calculadora usada": la primera vez que el visitante mueve algo. */
+  const [usada, setUsada] = useState(false);
+  const marcarUso = () => {
+    if (usada) return;
+    setUsada(true);
+    track("calculadora_usada", { page: window.location.pathname });
+  };
+
   const applyPreset = (k: string) => {
+    marcarUso();
     setPreset(k as PresetKey);
     const p = PRESETS.find((x) => x.k === k);
     if (p?.personas) setPersonas(p.personas);
@@ -105,6 +138,7 @@ export default function Calculadora({
   };
   // Cualquier ajuste manual marca "Personalizado".
   const custom = (setter: (v: number) => void) => (v: number) => {
+    marcarUso();
     setter(v);
     setPreset("custom");
   };
@@ -119,6 +153,7 @@ export default function Calculadora({
 
   async function compartir() {
     setSharing(true);
+    track("resultado_compartido", { via: "imagen", page: window.location.pathname });
     try {
       const W = 1080, H = 1350;
       const canvas = document.createElement("canvas");
@@ -276,7 +311,9 @@ export default function Calculadora({
           <div className="mx-auto max-w-[640px] rounded-[28px] border border-white/[0.08] bg-[#121211] p-6 sm:p-8">
             {/* resultado: pesos arriba, horas debajo */}
             <div className="text-center">
-              <p className="text-[15px] font-medium text-white/60">Costo estimado del desorden</p>
+              <p className="text-[15px] font-medium text-white/60">
+                {compacta ? "Costo estimado del desorden al año" : "Costo estimado del desorden"}
+              </p>
               <p className="font-display mt-3 text-[clamp(2.75rem,10vw,4.25rem)] leading-[0.95] font-medium tracking-[-0.045em] text-white tabular-nums">
                 ${bigText}
               </p>
@@ -285,7 +322,8 @@ export default function Calculadora({
               </p>
             </div>
 
-            {/* giro / tipo de negocio */}
+            {/* giro / tipo de negocio (solo en la versión completa) */}
+            {!compacta && (
             <div className="mt-8">
               <p className="mb-2 text-sm text-white/45">Giro de tu negocio</p>
               <RubberSegment
@@ -295,6 +333,7 @@ export default function Calculadora({
                 onChange={applyPreset}
               />
             </div>
+            )}
 
             {/* campos: arrastra o toca para escribir */}
             <div className="mt-8 grid gap-3">
@@ -329,6 +368,7 @@ export default function Calculadora({
               Arrastra los valores de lado a lado, o tócalos para escribir.
             </p>
 
+            {!compacta && (<>
             <div className="my-8 h-px bg-white/[0.08]" />
 
             {/* comparativa por horizonte, en pesos (horas como referencia) */}
@@ -403,6 +443,7 @@ export default function Calculadora({
               ${fmt(costo)} por hora. Solo usamos los datos que tú metes, no prometemos ahorros
               ni porcentajes. Se calcula en tu navegador; no se envía nada.
             </p>
+            </>)}
 
             <div className="mt-8 flex flex-wrap gap-3">
               <a
@@ -420,6 +461,15 @@ export default function Calculadora({
               >
                 {sharing ? "Preparando…" : "Compartir resultado"}
               </button>
+              {compacta && (
+                <a
+                  href={`/calculadora?preset=${preset}&personas=${personas}&horas=${horas}&costo=${costo}`}
+                  className="inline-flex h-12 items-center gap-1.5 px-2 text-sm font-medium text-white/70 transition-colors hover:text-white"
+                >
+                  Ver el detalle
+                  <ArrowIcon className="size-4" />
+                </a>
+              )}
             </div>
             {extra?.({ preset, personas, horas, costo })}
           </div>

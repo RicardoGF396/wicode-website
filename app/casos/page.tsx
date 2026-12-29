@@ -11,7 +11,7 @@ import { CASOS_DESTACADOS, CASOS_RESTO, VIDEOS } from "@/lib/casos";
 export const metadata: Metadata = {
   title: "Casos — wicode",
   description:
-    "Doce negocios que ya trabajan con su sistema a la medida: YuMen, Carnicerías Chuy, IJP, ISSEG y más. Del boceto al sistema.",
+    "Negocios que ya trabajan con su sistema a la medida: YuMen, Carnicerías Chuy, IJP, ISSEG y más. Del boceto al sistema.",
 };
 
 export default function CasosPage() {
@@ -30,7 +30,7 @@ export default function CasosPage() {
             Del boceto al sistema.
           </h1>
           <p className="mt-5 max-w-[40rem] text-[clamp(1rem,1.3vw,1.15rem)] leading-relaxed text-balance text-white/55">
-            Qué tenían, qué construimos y qué cambió. <span className="text-white">Doce proyectos en producción</span>, de
+            Qué tenían, qué construimos y qué cambió. <span className="text-white">Proyectos en producción</span>, de
             rastros a farmacias, cada uno <span className="text-white">a la medida</span>.
           </p>
           <Link href="/diagnostico" className={`${btnPrimary} mt-8`}>

@@ -14,18 +14,19 @@ export default function CasosDestacados() {
           <SectionHeader
             eyebrow="Casos"
             title="Negocios que ya trabajan con su sistema."
-            description="Del boceto al sistema: qué tenían, qué construimos y qué cambió. Doce proyectos en producción."
+            description="Del boceto al sistema: qué tenían, qué construimos y qué cambió."
           />
           <Reveal delay={100}>
             <a href="/casos" className="inline-flex items-center gap-1.5 text-sm font-medium text-white/70 transition-colors hover:text-white">
-              Ver los 12 casos
+              Ver todos los casos
               <ArrowIcon className="size-4" />
             </a>
           </Reveal>
         </div>
-        <div className="mt-12 grid gap-4 md:grid-cols-3 lg:gap-5">
+        {/* celular: carrusel horizontal; escritorio: tres columnas */}
+        <div className="-mx-5 mt-12 flex snap-x snap-mandatory gap-4 overflow-x-auto px-5 pb-2 [scrollbar-width:none] md:mx-0 md:grid md:grid-cols-3 md:overflow-visible md:px-0 md:pb-0 lg:gap-5 [&::-webkit-scrollbar]:hidden">
           {CASOS_HOME.map((c, i) => (
-            <Reveal key={c.slug} delay={i * 90} className="h-full">
+            <Reveal key={c.slug} delay={i * 90} className="h-full w-[84%] shrink-0 snap-start md:w-auto">
               <CasoCard caso={c} />
             </Reveal>
           ))}

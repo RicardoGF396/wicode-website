@@ -89,8 +89,7 @@ export default function PushNotifications() {
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               src={AVATARS[i]}
-              alt=""
-              aria-hidden
+              alt={`Foto de ${n.name}`}
               className="size-11 rounded-full bg-white/10 object-cover"
             />
             <span className="absolute -right-0.5 -bottom-0.5 grid size-5 place-items-center rounded-full bg-[#25D366] text-white ring-2 ring-[#121211]">

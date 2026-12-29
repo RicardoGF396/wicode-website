@@ -1,75 +1,70 @@
-import type { ReactNode } from "react";
+"use client";
+
+import { useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import SectionHeader from "./SectionHeader";
-import ScrollStack, { ScrollStackItem } from "./ScrollStack";
 import StockChart from "./StockChart";
 import ChatCard from "./ChatCard";
 import FolderExcel from "./FolderExcel";
 import PushNotifications from "./PushNotifications";
-import { CheckIcon, Container, Tag } from "./ui";
+import { Container, Tag } from "./ui";
 
-/* "El problema": escenas que el dueño reconoce, apiladas con scroll
-   (ScrollStack). Cada tarjeta: texto a la izquierda, una mini-UI que
-   ilustra la escena a la derecha. */
+/* "El problema": los 4 dolores en pestañas. Solo la escena activa está
+   montada, así hay una sola animación a la vez y la sección mide una
+   pantalla en celular (antes eran 5.6 con el scroll apilado). */
 
 type Scene = {
   n: string;
+  tab: string;
   title: string;
   desc: string;
-  bullets: string[];
   ui: ReactNode;
-  /** la UI va pegada y recortada al borde inferior de la tarjeta */
-  flush?: boolean;
 };
 
-/* ---- escenas ---- */
 const SCENES: Scene[] = [
   {
     n: "01",
+    tab: "Inventario",
     title: "Tu sistema dice que sí hay stock… pero el almacén dice otra cosa.",
-    desc: "Dos verdades para un mismo producto. La venta se cierra, el pedido entra y se cae en el último paso: no había qué surtir.",
-    bullets: [
-      "El inventario se actualiza a mano, cuando alguien se acuerda",
-      "Ventas promete con el número de la pantalla, no el del anaquel",
-      "El cliente se entera del faltante después de pagar",
-    ],
+    desc: "Dos verdades para un mismo producto. La venta se cierra y se cae en el último paso: no había qué surtir.",
     ui: <StockChart />,
   },
   {
     n: "02",
+    tab: "Cotizaciones",
     title: "La cotización salió por WhatsApp. ¿Cuál fue la última versión?",
-    desc: "Tres archivos, tres precios. El cliente aceptó una; facturación tomó otra. Nadie tiene la versión buena, pero todos tienen un PDF.",
-    bullets: [
-      "Cada vendedor cotiza en su propio archivo",
-      "Los cambios de precio viven en el chat, no en un sistema",
-      "El margen real se descubre al facturar",
-    ],
+    desc: "Tres archivos, tres precios. El cliente aceptó una; facturación tomó otra.",
     ui: <ChatCard />,
   },
   {
     n: "03",
+    tab: "Entregas",
     title: "Nadie sabe qué pedidos ya se entregaron. Solo el chofer. Y no contesta.",
-    desc: "La información existe, pero vive en un celular. Cuando el cliente llama a preguntar, la respuesta es “déjame checar y te marco”.",
-    bullets: [
-      "El estatus de entrega se pregunta, no se consulta",
-      "Cobranza no sabe qué ya se puede cobrar",
-      "Un celular apagado detiene a toda la oficina",
-    ],
+    desc: "La información existe, pero vive en un celular. Cuando el cliente llama, la respuesta es “déjame checar y te marco”.",
     ui: <PushNotifications />,
   },
   {
     n: "04",
+    tab: "Reportes",
     title: "El Excel de ventas tiene tres versiones. Las tres dicen algo distinto.",
-    desc: "Cada quien captura en el suyo. El cierre de mes se convierte en una investigación y el número final depende de quién lo abrió al último.",
-    bullets: [
-      "Tres personas, tres archivos, tres totales",
-      "Las fórmulas se rompen y nadie se da cuenta",
-      "Decides con el dato que alcanzó a llegar, no con el real",
-    ],
+    desc: "Cada quien captura en el suyo y el cierre de mes se convierte en una investigación.",
     ui: <FolderExcel />,
   },
 ];
 
 export default function Problema() {
+  const [active, setActive] = useState(0);
+  const tabs = useRef<(HTMLButtonElement | null)[]>([]);
+  const s = SCENES[active];
+
+  /* Flechas izquierda/derecha entre pestañas (patrón de tabs accesible). */
+  const onKey = (e: KeyboardEvent<HTMLDivElement>) => {
+    if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return;
+    e.preventDefault();
+    const next = (active + (e.key === "ArrowRight" ? 1 : -1) + SCENES.length) % SCENES.length;
+    setActive(next);
+    tabs.current[next]?.focus();
+  };
+
   return (
     <section id="problema" className="relative scroll-mt-24 border-t border-white/[0.06] py-20 sm:py-24 lg:py-28">
       <Container>
@@ -78,59 +73,68 @@ export default function Problema() {
           align="center"
           className="mx-auto"
           title="¿Te suena alguna de estas?"
-          description="No es falta de esfuerzo. Es que tu negocio creció más rápido que sus herramientas. Crecer sin ordenar es crecer el caos."
+          description="No es falta de esfuerzo. Tu negocio creció más rápido que sus herramientas."
         />
-      </Container>
 
-      <div className="mx-auto mt-12 max-w-[1100px] lg:mt-16">
-        <ScrollStack
-          useWindowScroll
-          smoothScroll={false}
-          stackPosition="13%"
-          itemDistance={110}
-          itemStackDistance={18}
-          baseScale={0.9}
-          itemScale={0.035}
-          dimAmount={0.28}
-        >
-          {SCENES.map((s) => (
-            <ScrollStackItem
-              key={s.n}
-              itemClassName="overflow-hidden !p-0"
-              style={{ background: "#121211", color: "#f6f5f2", height: "auto" }}
-            >
-              <div className="grid gap-8 p-7 sm:p-9 md:grid-cols-[minmax(0,1fr)_minmax(0,0.95fr)] md:gap-10 lg:p-11">
-                {/* texto */}
-                <div className="flex flex-col">
-                  <Tag className="self-start">{s.n}</Tag>
-                  <h3 className="font-display mt-5 text-[clamp(1.45rem,2.4vw,2.1rem)] leading-[1.15] font-medium tracking-[-0.03em] text-balance">
-                    “{s.title}”
-                  </h3>
-                  <p className="mt-4 leading-relaxed text-white/55">{s.desc}</p>
-                  <ul className="mt-6 flex flex-col gap-2.5">
-                    {s.bullets.map((b) => (
-                      <li key={b} className="flex items-start gap-2.5 text-[15px] text-white/75">
-                        <CheckIcon className="mt-1 size-4 shrink-0 text-accent" />
-                        {b}
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-                {/* mini-UI */}
-                <div
-                  className={
-                    s.flush
-                      ? "-mb-7 flex items-end sm:-mb-9 lg:-mb-11"
-                      : "flex items-center"
-                  }
+        <div className="mx-auto mt-10 max-w-[1100px] lg:mt-14">
+          {/* pestañas */}
+          <div
+            role="tablist"
+            aria-label="Situaciones comunes"
+            onKeyDown={onKey}
+            className="-mx-5 flex gap-2 overflow-x-auto px-5 pb-1 [scrollbar-width:none] sm:mx-0 sm:justify-center sm:px-0 [&::-webkit-scrollbar]:hidden"
+          >
+            {SCENES.map((sc, i) => {
+              const on = i === active;
+              return (
+                <button
+                  key={sc.n}
+                  ref={(el) => {
+                    tabs.current[i] = el;
+                  }}
+                  type="button"
+                  role="tab"
+                  id={`problema-tab-${sc.n}`}
+                  aria-selected={on}
+                  aria-controls="problema-panel"
+                  tabIndex={on ? 0 : -1}
+                  onClick={() => setActive(i)}
+                  className={`inline-flex h-10 shrink-0 items-center gap-2 rounded-full px-4 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${
+                    on
+                      ? "bg-white text-[#0c0c0d]"
+                      : "bg-white/[0.04] text-white/65 ring-1 ring-white/10 hover:bg-white/[0.08] hover:text-white"
+                  }`}
                 >
-                  <div className="w-full">{s.ui}</div>
-                </div>
+                  <span className={`tabular-nums ${on ? "text-[#0c0c0d]/50" : "text-white/35"}`}>{sc.n}</span>
+                  {sc.tab}
+                </button>
+              );
+            })}
+          </div>
+
+          {/* panel: solo la escena activa (una animación a la vez) */}
+          <div
+            id="problema-panel"
+            role="tabpanel"
+            aria-labelledby={`problema-tab-${s.n}`}
+            className="mt-5 overflow-hidden rounded-[28px] border border-white/[0.08] bg-[#121211]"
+          >
+            <div
+              key={s.n}
+              className="grid animate-appear gap-8 p-7 [--appear-y:6px] sm:p-9 md:min-h-[440px] md:grid-cols-[minmax(0,1fr)_minmax(0,0.95fr)] md:items-center md:gap-10 lg:p-11"
+            >
+              <div className="flex flex-col">
+                <Tag className="self-start">{s.n}</Tag>
+                <h3 className="font-display mt-5 text-[clamp(1.45rem,2.4vw,2.1rem)] leading-[1.15] font-medium tracking-[-0.03em] text-balance">
+                  “{s.title}”
+                </h3>
+                <p className="mt-4 leading-relaxed text-white/55">{s.desc}</p>
               </div>
-            </ScrollStackItem>
-          ))}
-        </ScrollStack>
-      </div>
+              <div className="w-full">{s.ui}</div>
+            </div>
+          </div>
+        </div>
+      </Container>
     </section>
   );
 }

@@ -1,13 +1,15 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
 import { getCalApi } from "@calcom/embed-react";
 import Strands from "./Strands";
 import HeavyEffect from "./HeavyEffect";
 import { ArrowIcon, CheckIcon, Container, Tag, btnPrimary } from "./ui";
 import { site, whatsappHref, mapsHref } from "@/lib/site";
+import { calConfig } from "@/lib/tracking";
 
-/* Sección final (CTA): agenda tu llamada 1.
+/* Sección final (CTA): agenda la cita 1 (diagnóstico sin costo).
    - Fondo: Strands (reactbits) como hilos de acento del lado derecho.
    - Izquierda: propuesta de valor. Derecha: tarjeta de reserva con Cal.com
      (popup) + WhatsApp directo + teléfono de oficina.
@@ -50,7 +52,12 @@ function LocationGlyph({ className = "" }: { className?: string }) {
 }
 
 export default function AgendaCTA() {
+  const router = useRouter();
   const hasCal = Boolean(site.calLink);
+  const [calCfg, setCalCfg] = useState('{"theme":"dark"}');
+  /* sessionStorage solo existe en cliente: se lee una vez al montar */
+  // eslint-disable-next-line react-hooks/set-state-in-effect
+  useEffect(() => setCalCfg(calConfig()), []);
   const waDisplay =
     site.whatsappDisplay || (site.whatsapp ? `+${site.whatsapp}` : "Por confirmar");
 
@@ -66,6 +73,11 @@ export default function AgendaCTA() {
           hideEventTypeDetails: false,
           styles: { branding: { brandColor: "#5c9dff" } },
         });
+        /* Al confirmar horario, a /gracias: ahí se dispara "cita_agendada". */
+        cal("on", {
+          action: "bookingSuccessful",
+          callback: () => router.push("/gracias?c=1&cita=1"),
+        });
       } catch {
         /* el embed se carga en cliente; si falla, el botón no abre el popup */
       }
@@ -73,7 +85,7 @@ export default function AgendaCTA() {
     return () => {
       cancelled = true;
     };
-  }, [hasCal]);
+  }, [hasCal, router]);
 
   return (
     <section
@@ -132,7 +144,7 @@ export default function AgendaCTA() {
           {/* ---- derecha: tarjeta de reserva ---- */}
           <div className="rounded-[28px] border border-white/[0.1] bg-[#100f0e]/80 p-6 shadow-[0_40px_90px_-50px_rgba(0,0,0,0.95)] backdrop-blur-xl sm:p-8">
             <div className="flex items-center justify-between gap-3">
-              <p className="font-medium">Agenda tu llamada 1</p>
+              <p className="font-medium">Cita 1 · Diagnóstico sin costo</p>
               <Tag>30 min · videollamada</Tag>
             </div>
             <p className="mt-2 text-sm leading-relaxed text-white/50">
@@ -142,7 +154,7 @@ export default function AgendaCTA() {
             <button
               type="button"
               data-cal-link={hasCal ? site.calLink : undefined}
-              data-cal-config='{"theme":"dark"}'
+              data-cal-config={calCfg}
               className={`${btnPrimary} mt-6 w-full`}
             >
               Agendar llamada

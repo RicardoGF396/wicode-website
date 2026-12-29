@@ -16,7 +16,7 @@ function Portada({ a, destacado }: { a: Articulo; destacado: boolean }) {
         // eslint-disable-next-line @next/next/no-img-element -- portadas estáticas en /public/lab
         <img
           src={a.imagen}
-          alt=""
+          alt={`Portada: ${a.titulo}`}
           loading={destacado ? "eager" : "lazy"}
           decoding="async"
           className="absolute inset-0 size-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"

@@ -9,7 +9,7 @@ import {
 } from "react";
 import { motion } from "framer-motion";
 
-type Item = { key: string; node: ReactNode };
+type Item = { key: string; node: ReactNode; /** ocupa las dos columnas */ wide?: boolean };
 
 /* Despliegue tipo "toast stack" (bencho.dev/blocks/toast-stack): las tarjetas
    arrancan apiladas al centro —con peek, escala y opacidad decreciente hacia
@@ -97,6 +97,7 @@ export default function CardStack({
             ref={(el) => {
               cardRefs.current[i] = el;
             }}
+            className={it.wide ? "md:col-span-2" : undefined}
             initial={false}
             animate={target}
             transition={

@@ -24,9 +24,9 @@ const PASOS = [
     etiqueta: "Método · tres citas",
   },
   {
-    t: "Doce negocios en producción",
+    t: "Negocios en producción",
     d: "Rastros, distribuidoras, transportistas, farmacias, aseguradoras. Cada sistema distinto; el método, el mismo.",
-    etiqueta: "Hoy · 12 sistemas en producción",
+    etiqueta: "Hoy · sistemas en producción",
   },
 ];
 
@@ -227,7 +227,7 @@ export default function PipelineHistoria() {
                   sistema-wicode
                   <Check className={`ml-auto size-4 transition-colors ${paso === 2 ? "text-accent" : "text-white/30"}`} />
                 </p>
-                <p className="mt-5 text-[19px] leading-snug font-medium text-white">Doce negocios en orden.</p>
+                <p className="mt-5 text-[19px] leading-snug font-medium text-white">Negocios en orden.</p>
                 <ol className="mt-4 flex flex-col gap-2.5 text-[13.5px] text-white/70">
                   {["Rastros y distribuidoras", "Transportistas y farmacias", "Aseguradoras y más"].map((x, i) => (
                     <li key={x} className="flex items-center gap-3">

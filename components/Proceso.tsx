@@ -23,7 +23,8 @@ import { site } from "@/lib/site";
    hacia atrás (el borde pegado a la activa queda cerca del espectador y el
    otro se aleja), más pequeñas y atenuadas. El progreso se engancha al paso
    más cercano y un spring suaviza el giro. En móvil no hay pista ni 3D:
-   cada paso muestra su tarjeta y su texto en flujo normal. */
+   solo la lista de pasos, una línea cada uno (las maquetas viven en
+   /como-trabajamos). */
 
 const STEP_DEG = 62;
 const RADIUS = 380;
@@ -478,7 +479,7 @@ export function ProcesoColumna() {
           as="h1"
           eyebrow="Cómo trabajamos"
           title="Tres citas, un alcance firmado y cero sorpresas."
-          description="Diagnóstico, propuesta y alcance firmado antes de escribir una línea de código. Después, prototipo con tu equipo, entrega por módulos y soporte por escrito."
+          description="Los pasos 1 a 3 son las tres citas: diagnóstico, propuesta y alcance firmado, antes de escribir una línea de código. Después, prototipo, entrega y soporte por escrito."
         />
         <ol className="mt-14 sm:mt-20">
           {PASOS.map((s, i) => {
@@ -666,16 +667,13 @@ export default function Proceso() {
                 align="left"
                 eyebrow="Cómo trabajamos"
                 title="Tres citas, un alcance firmado y cero sorpresas."
+                description="Los pasos 1 a 3 son las tres citas, antes de escribir una línea de código."
               />
               <ol className="mt-10 flex flex-col xl:mt-12">
                 {PASOS.map((s, i) => {
                   const on = i === active;
                   return (
                     <li key={s.title}>
-                      {/* Móvil: la tarjeta del paso, en flujo */}
-                      <div aria-hidden className="mt-10 mb-5 h-[22rem] first:mt-0 lg:hidden">
-                        {s.card}
-                      </div>
                       <button
                         type="button"
                         aria-current={on ? "step" : undefined}
@@ -697,6 +695,11 @@ export default function Proceso() {
                           >
                             {s.title}
                           </span>
+                          {s.cita && (
+                            <span className="rounded-full bg-white/[0.06] px-2.5 py-0.5 text-xs font-medium text-white/60 ring-1 ring-white/10">
+                              {s.cita.split(" · ")[0]}
+                            </span>
+                          )}
                         </span>
                         <span
                           className={`grid grid-rows-[1fr] opacity-100 transition-[grid-template-rows,opacity] duration-500 ease-out ${
@@ -714,6 +717,13 @@ export default function Proceso() {
                   );
                 })}
               </ol>
+              <a
+                href="/como-trabajamos"
+                className="mt-6 inline-flex items-center gap-1.5 pl-9 text-sm font-medium text-white/70 transition-colors hover:text-white"
+              >
+                Ver cada paso a detalle
+                <ArrowIcon className="size-4" />
+              </a>
             </div>
 
             {/* Derecha: tarjetas en 3D (solo escritorio) */}

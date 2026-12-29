@@ -8,7 +8,7 @@ import { BeamTextarea } from "./BeamField";
 import { ArrowIcon } from "./ui";
 import { pedirWi } from "@/lib/wiClient";
 import type { Accion } from "@/lib/wi";
-import { track } from "@/lib/tracking";
+import { calConfig, track } from "@/lib/tracking";
 import { site, whatsappHref } from "@/lib/site";
 
 /* Asistente wi (ítem 5 de Marketing): cápsula negra flotante con el anillo
@@ -206,7 +206,7 @@ export default function Wi({ className = "" }: { className?: string }) {
                   </p>
                   <div className="mt-3 flex flex-wrap gap-2">
                     {site.calLink ? (
-                      <button type="button" data-cal-link={site.calLink} data-cal-config='{"theme":"dark"}' className="rounded-full bg-white px-3.5 py-2 text-sm font-medium text-[#0c0c0d]">
+                      <button type="button" data-cal-link={site.calLink} data-cal-config={calConfig() /* el panel solo se pinta en cliente */} className="rounded-full bg-white px-3.5 py-2 text-sm font-medium text-[#0c0c0d]">
                         Elegir horario
                       </button>
                     ) : (

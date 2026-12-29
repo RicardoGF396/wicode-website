@@ -65,3 +65,18 @@ export function track(event: string, data: Record<string, unknown> = {}) {
   w.dataLayer = w.dataLayer ?? [];
   w.dataLayer.push({ event, ...data });
 }
+
+/* Cal.com: el origen del visitante viaja con la cita. Los utm_* los guarda
+   Cal.com en el seguimiento de la reserva; gclid/fbclid van como metadata.
+   Así la hoja de leads (vía webhook de Cal.com) sabe qué anuncio trajo cada cita. */
+export function calConfig(): string {
+  const a = getAttribution();
+  const cfg: Record<string, string> = { theme: "dark" };
+  for (const k of ["utm_source", "utm_medium", "utm_campaign", "utm_term", "utm_content"] as const) {
+    if (a[k]) cfg[k] = a[k]!;
+  }
+  for (const k of ["gclid", "fbclid"] as const) {
+    if (a[k]) cfg[`metadata[${k}]`] = a[k]!;
+  }
+  return JSON.stringify(cfg);
+}

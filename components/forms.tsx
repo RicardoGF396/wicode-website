@@ -2,7 +2,7 @@
 
 import { useState, type FormEvent } from "react";
 import { ArrowIcon, AvisoPrivacidad, btnPrimary, field } from "./ui";
-import { getAttribution } from "@/lib/tracking";
+import { getAttribution, track } from "@/lib/tracking";
 
 /* Formularios cortos del sitio. Envían a /api/leads (destino provisional:
    webhook o archivo local; ver app/api/leads/route.ts) con el origen del
@@ -103,6 +103,7 @@ export function WaitlistForm({
         list,
         contacto: { nombre: fd.get("nombre") ?? "", correo: fd.get("correo") },
       });
+      track("sign_up", { list, page: window.location.pathname });
       setState("done");
     } catch {
       setState("error");

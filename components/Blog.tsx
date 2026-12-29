@@ -7,8 +7,8 @@ import { ARTICULOS_RECIENTES, getAutor, minutosLectura } from "@/lib/lab";
 
 /* "The wicode Lab": últimas entradas del blog al estilo "Latest updates"
    (encabezado con botón a la derecha; tarjetas que son casi solo portada,
-   con etiqueta, lectura y título debajo), en modo oscuro. Debajo, la
-   invitación a la comunidad "wicoders". PENDIENTE: artículos reales. */
+   con etiqueta, lectura y título debajo), en modo oscuro. Debajo, el
+   registro a la comunidad "wicoders" en una sola línea. */
 
 export default function Blog() {
   return (
@@ -19,7 +19,7 @@ export default function Blog() {
           <SectionHeader
             eyebrow="The wicode Lab"
             title="Lo último del Lab."
-            description="IA aplicada a negocios, contada por quien la usa todos los días. Con Humberto al frente: qué implementar, qué tendencias importan y qué aprendemos detrás de cámaras."
+            description="IA aplicada a negocios, contada por quien la usa todos los días."
           />
           <Reveal delay={100} className="shrink-0">
             <a href="/lab" className={btnGhost}>
@@ -30,9 +30,10 @@ export default function Blog() {
         </div>
 
         {/* Tarjetas: portada grande, meta y título debajo */}
-        <div className="mt-12 grid gap-x-7 gap-y-12 md:grid-cols-3 lg:mt-14">
+        {/* celular: carrusel horizontal; escritorio: tres columnas */}
+        <div className="-mx-5 mt-12 flex snap-x snap-mandatory gap-5 overflow-x-auto px-5 pb-2 [scrollbar-width:none] md:mx-0 md:grid md:grid-cols-3 md:gap-x-7 md:overflow-visible md:px-0 md:pb-0 lg:mt-14 [&::-webkit-scrollbar]:hidden">
           {ARTICULOS_RECIENTES.slice(0, 3).map((a, i) => (
-            <Reveal key={a.slug} delay={i * 90}>
+            <Reveal key={a.slug} delay={i * 90} className="w-[80%] shrink-0 snap-start md:w-auto">
               <article className="group">
                 <a href={`/lab/${a.slug}`} className="block focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent">
                   <LabCoverFor cover={a.cover} />
@@ -50,40 +51,16 @@ export default function Blog() {
           ))}
         </div>
 
-        {/* Comunidad wicoders */}
-        <Reveal className="mt-16 lg:mt-20" delay={120}>
-          <div className="relative isolate mx-auto max-w-[760px] overflow-hidden rounded-[28px] border border-white/[0.1] bg-[#0f0f0e] px-6 py-12 text-center sm:px-10 sm:py-14">
-            {/* fondo: glow de acento arriba al centro + viñeta sutil */}
-            <div aria-hidden className="pointer-events-none absolute inset-0 -z-10">
-              <div className="absolute top-0 left-1/2 h-[380px] w-[680px] max-w-[130%] -translate-x-1/2 -translate-y-1/3 rounded-full bg-[radial-gradient(circle,rgba(92,157,255,0.26),transparent_60%)] blur-[18px]" />
-              <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_-10%,transparent_55%,rgba(0,0,0,0.5))]" />
-            </div>
-
-            {/* autor */}
-            <span className="font-display mx-auto grid size-14 place-items-center rounded-full bg-white text-lg font-medium text-[#0a0a09] ring-4 ring-white/[0.06]">
-              HH
-            </span>
-            <p className="mt-4 font-medium text-white/90">Humberto Huacuja</p>
-            <p className="text-xs text-white/45">Fundador y CEO · autor principal</p>
-
-            <h3 className="font-display mx-auto mt-6 max-w-[16ch] text-[clamp(1.9rem,4.2vw,2.75rem)] leading-[1.08] font-medium tracking-[-0.03em] text-balance">
-              Únete a los <span className="text-accent">wicoders</span>
-            </h3>
-            <p className="mx-auto mt-3 max-w-[46ch] leading-relaxed text-white/55 text-balance">
-              La comunidad del blog. Recibes los artículos nuevos, los
-              recomiendas y dejas los tuyos. Sin spam, sin plantillas.
+        {/* Comunidad wicoders, en una línea */}
+        <Reveal className="mt-14 lg:mt-16" delay={120}>
+          <div className="mx-auto flex max-w-[880px] flex-col gap-4 rounded-[24px] border border-white/[0.08] bg-[#0f0f0e] p-5 sm:p-6 md:flex-row md:items-center md:gap-6">
+            <p className="text-[15px] leading-snug text-white/70 md:flex-1">
+              <span className="font-medium text-white">Únete a los <span className="text-accent">wicoders</span>.</span>{" "}
+              Los artículos nuevos en tu correo, sin spam.
             </p>
-
-            <div className="mx-auto mt-8 max-w-[440px]">
-              <WaitlistForm
-                cta="Unirme"
-                withName={false}
-                doneTitle="Bienvenido a los wicoders."
-              />
+            <div className="md:w-[400px]">
+              <WaitlistForm cta="Unirme" withName={false} doneTitle="Bienvenido a los wicoders." />
             </div>
-            <p className="mt-3 text-xs text-white/35">
-              Un correo solo cuando hay algo que vale la pena. Cancela cuando quieras.
-            </p>
           </div>
         </Reveal>
       </Container>
