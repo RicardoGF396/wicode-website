@@ -103,8 +103,13 @@ function doPost(e) {
   const lock = LockService.getScriptLock();
   lock.waitLock(10000);
   try {
-    if (data.triggerEvent) guardarCita(data);
-    else agregar(filaSitio(data), data);
+    if (data.triggerEvent) {
+      // Cal.com también manda PING (al probar el webhook) y otros eventos: solo
+      // guardamos citas creadas, reagendadas o canceladas.
+      if (EVENTOS_CITA[data.triggerEvent]) guardarCita(data);
+    } else {
+      agregar(filaSitio(data), data);
+    }
   } finally {
     lock.releaseLock();
   }
@@ -190,9 +195,16 @@ function resumen(d) {
 
 /* ---------- Citas de Cal.com ---------- */
 
+const EVENTOS_CITA = {
+  BOOKING_CREATED: "Agendada",
+  BOOKING_RESCHEDULED: "Reagendada",
+  BOOKING_CANCELLED: "Cancelada",
+};
+
 /* Cita nueva: agrega una fila "cita" y pasa a "Cita agendada" el lead del
    sitio con el mismo correo, si sigue en "Nuevo" o "Contactado".
-   Reagendada o cancelada: actualiza la fila de esa cita (mismo folio). */
+   Reagendada o cancelada: actualiza la fila de esa cita. Al reagendar, Cal.com
+   le da un uid nuevo y manda el anterior en fromReschedule/rescheduleUid. */
 function guardarCita(d) {
   const p = d.payload || {};
   const asistente = (p.attendees && p.attendees[0]) || {};
@@ -204,14 +216,19 @@ function guardarCita(d) {
   const correo = asistente.email || valor("email");
   const inicio = p.startTime ? Utilities.formatDate(new Date(p.startTime), "America/Mexico_City", "dd/MM/yyyy HH:mm") : "";
   const estatus = { BOOKING_CANCELLED: "Cita cancelada" }[d.triggerEvent] || "Cita agendada";
-  const evento = { BOOKING_CREATED: "Agendada", BOOKING_RESCHEDULED: "Reagendada", BOOKING_CANCELLED: "Cancelada" }[d.triggerEvent] || d.triggerEvent;
+  const evento = EVENTOS_CITA[d.triggerEvent];
   const res = [evento + ": " + inicio, p.title, valor("notes")].filter(Boolean).join(" · ");
 
   const h = hoja();
   const enc = encabezados(h);
-  const existente = folio ? buscarFila(h, enc, "Folio", folio) : 0;
+  const previos = [p.fromReschedule, p.rescheduleUid, folio].filter(Boolean).map(String);
+  let existente = 0;
+  for (const uid of previos) {
+    existente = buscarFila(h, enc, "Folio", uid);
+    if (existente) break;
+  }
   if (existente) {
-    escribir(h, enc, existente, { Estatus: estatus, Resumen: res, "JSON completo": json(d) });
+    escribir(h, enc, existente, { Folio: folio, Estatus: estatus, Resumen: res, "JSON completo": json(d) });
     return;
   }
 
