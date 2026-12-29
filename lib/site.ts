@@ -18,9 +18,10 @@ export const site = {
   address: "Blvd. Campestre #225, Bosques del Refugio, 37156 León de los Aldama, Gto",
   addressShort: "Blvd. Campestre #225, León, Gto.",
 
-  /* Cal.com para agendar: "usuario/evento" (lo que va después de cal.com/).
-     Ej: "wicode/llamada". PENDIENTE. */
-  calLink: "",
+  /* Cal.com para agendar la Cita 1 · Diagnóstico sin costo: "usuario/evento"
+     (lo que va después de cal.com/). Las citas 2 y 3 son eventos ocultos que
+     el equipo manda por enlace; no van en el sitio. */
+  calLink: "wicode/diagnostico",
 
   /* A dónde llevan todos los CTAs de agenda ("Agenda tu cita", "Haz tu
      diagnóstico", "Cuéntanos tu caso"…): el Diagnóstico por pasos. */
