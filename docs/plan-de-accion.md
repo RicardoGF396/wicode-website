@@ -124,6 +124,7 @@ Fechas tomadas de la auditoría (pauta arranca en enero). Cada fase termina con 
 ---
 
 ### Para activar la IA de wi
+- **Chat de wi:** por decisión de Cocho (29 dic) responde con las respuestas por defecto (`lib/wi.ts`, `REGLAS`). La IA del chat se enciende con `WI_CHAT_IA=1` cuando toque.
 - AI Gateway ya responde con el OIDC del proyecto, pero la cuenta de Vercel pide **tarjeta en el dashboard** para usar el crédito (el log lo dice). Hasta entonces contesta el "wi de reglas". Modelo configurable con `WI_MODEL` (por defecto `anthropic/claude-opus-5.5`).
 
 ## 4. Pendientes de Marketing (bloquean lo marcado)

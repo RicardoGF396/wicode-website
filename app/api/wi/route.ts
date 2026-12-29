@@ -81,6 +81,11 @@ export async function POST(req: Request) {
     return new Response("mode", { status: 400 });
   }
 
+  /* El chat usa las respuestas por defecto (reglas) hasta que se active la
+     IA con WI_CHAT_IA=1. El resumen de artículos y la lectura del Diagnóstico
+     sí usan el modelo cuando hay AI Gateway. */
+  const chatConIA = process.env.WI_CHAT_IA === "1";
+  if (body.mode === "chat" && !chatConIA) return streamTexto(respaldo);
   if (!hasAI()) return streamTexto(respaldo);
 
   /* ---- modelo vía AI Gateway; si falla antes de emitir, respaldo ---- */

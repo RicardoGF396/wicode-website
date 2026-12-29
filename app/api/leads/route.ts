@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { appendFile, mkdir } from "node:fs/promises";
 import { enviarMeta, type EventoMeta } from "@/lib/metaCapi";
+import { correoCalculadora, enviarCorreo, type ValoresCalculadora } from "@/lib/correo";
 
 /* Leads del sitio (Diagnóstico, Centro de atención, listas de espera).
    Valida, agrega marca de tiempo y origen, y manda al destino provisional:
@@ -70,6 +71,17 @@ async function conversionMeta(req: Request, body: Lead) {
   });
 }
 
+/* Correo automático según el lead. Hoy: el resultado de la calculadora
+   ("Recibe tu resultado por correo"). Si falla, el formulario muestra error
+   para que la persona lo intente de nuevo. */
+async function correoAutomatico(body: Lead, correo: string) {
+  if (body.kind === "waitlist" && body.list === "calculadora") {
+    const c = correoCalculadora((body.calculadora ?? {}) as ValoresCalculadora);
+    return enviarCorreo({ para: correo, ...c, categoria: "calculadora" });
+  }
+  return "correo:no-aplica";
+}
+
 export async function POST(req: Request) {
   let body: Lead;
   try {
@@ -99,7 +111,8 @@ export async function POST(req: Request) {
   try {
     const via = await entregar(record);
     const meta = await conversionMeta(req, body);
-    console.log(`[lead] ${record.id} ${record.kind} ${correo} → ${via} · ${meta}`);
+    const mail = await correoAutomatico(body, correo);
+    console.log(`[lead] ${record.id} ${record.kind} ${correo} → ${via} · ${meta} · ${mail}`);
     return NextResponse.json({ ok: true, id: record.id });
   } catch (e) {
     console.error("[lead] error", e);

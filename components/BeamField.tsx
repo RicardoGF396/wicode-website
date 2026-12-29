@@ -10,8 +10,10 @@ import { BorderBeam } from "border-beam";
 
 const RADIUS = 16;
 
+/* `block align-top`: un input/textarea es inline-block y deja hueco de línea
+   base debajo; sin esto el anillo del beam queda más alto que el campo. */
 const inner =
-  "w-full rounded-2xl border border-white/10 bg-[#141413] px-4 py-3.5 text-[15px] text-white placeholder:text-white/35 outline-none transition-colors focus:border-accent/40";
+  "block w-full align-top rounded-2xl border border-white/10 bg-[#141413] px-4 py-3.5 text-[15px] text-white placeholder:text-white/35 outline-none transition-colors focus:border-accent/40";
 
 function Shell({
   active,
