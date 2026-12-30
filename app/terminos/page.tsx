@@ -1,7 +1,10 @@
 import type { Metadata } from "next";
 import LegalPage from "@/components/LegalPage";
 
-export const metadata: Metadata = { title: "Términos y condiciones — wicode" };
+export const metadata: Metadata = {
+  title: "Términos y condiciones — wicode",
+  description: "Términos y condiciones de uso del sitio wicode.com.mx.",
+};
 
 export default function TerminosPage() {
   return (

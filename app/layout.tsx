@@ -5,7 +5,7 @@ import { CaosLayer } from "@/components/ModoCaos";
 import Analytics from "@/components/Analytics";
 import Consent from "@/components/Consent";
 import TrackingCapture from "@/components/TrackingCapture";
-import { siteUrl } from "@/lib/site";
+import { site, siteUrl } from "@/lib/site";
 import "./globals.css";
 
 const inter = Inter({
@@ -35,9 +35,6 @@ export const metadata: Metadata = {
     type: "website",
     locale: "es_MX",
     siteName: "wicode",
-    title: "wicode — Del caos al sistema",
-    description:
-      "Sistemas a la medida para negocios que crecieron con Excel y WhatsApp. Ordenamos tu operación para que recuperes el control.",
   },
   twitter: { card: "summary_large_image" },
 };
@@ -45,7 +42,7 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
-      lang="es"
+      lang="es-MX"
       className={`${inter.variable} ${mono.variable} h-full antialiased`}
     >
       <head>
@@ -61,14 +58,40 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           dangerouslySetInnerHTML={{
             __html: JSON.stringify({
               "@context": "https://schema.org",
-              "@type": "Organization",
-              name: "wicode",
-              legalName: "Desarrolladora JHJ, S.A.P.I. de C.V.",
-              url: siteUrl,
-              email: "admin@wicode.com.mx",
-              telephone: "+52 477 129 8863",
-              address: { "@type": "PostalAddress", addressLocality: "León", addressRegion: "Guanajuato", addressCountry: "MX" },
-              founder: { "@type": "Person", name: "Humberto Huacuja" },
+              "@graph": [
+                {
+                  "@type": ["Organization", "ProfessionalService"],
+                  "@id": `${siteUrl}/#organizacion`,
+                  name: "wicode",
+                  legalName: "Desarrolladora JHJ, S.A.P.I. de C.V.",
+                  description:
+                    "Sistemas a la medida, apps móviles e IA para negocios que crecieron con Excel y WhatsApp.",
+                  url: siteUrl,
+                  logo: `${siteUrl}/icon-512.png`,
+                  image: `${siteUrl}/opengraph-image`,
+                  email: "admin@wicode.com.mx",
+                  telephone: "+52 477 129 8863",
+                  address: {
+                    "@type": "PostalAddress",
+                    streetAddress: "Blvd. Campestre #225, Bosques del Refugio",
+                    postalCode: "37156",
+                    addressLocality: "León",
+                    addressRegion: "Guanajuato",
+                    addressCountry: "MX",
+                  },
+                  areaServed: { "@type": "Country", name: "México" },
+                  founder: { "@type": "Person", name: "Humberto Huacuja" },
+                  sameAs: Object.values(site.social).filter((u) => u.startsWith("http")),
+                },
+                {
+                  "@type": "WebSite",
+                  "@id": `${siteUrl}/#sitio`,
+                  name: "wicode",
+                  url: siteUrl,
+                  inLanguage: "es-MX",
+                  publisher: { "@id": `${siteUrl}/#organizacion` },
+                },
+              ],
             }),
           }}
         />

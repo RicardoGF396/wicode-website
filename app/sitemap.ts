@@ -17,7 +17,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     ...EQUIPO.map((p) => ({ path: `/nosotros/${p.slug}`, priority: 0.4 })),
     { path: "/calculadora", priority: 0.6 },
     { path: "/lab", priority: 0.7 },
-    ...ARTICULOS.map((a) => ({ path: `/lab/${a.slug}`, priority: 0.6 })),
+    ...ARTICULOS.filter((a) => !a.draft).map((a) => ({ path: `/lab/${a.slug}`, priority: 0.6 })),
     { path: "/centro-de-atencion", priority: 0.5 },
     { path: "/glosario", priority: 0.5 },
     { path: "/aviso-de-privacidad", priority: 0.2 },

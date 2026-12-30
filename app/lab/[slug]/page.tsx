@@ -26,7 +26,9 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   return {
     title: `${a.titulo} — The wicode Lab`,
     description: a.bajada,
-    openGraph: { type: "article", title: a.titulo, description: a.bajada, publishedTime: a.fecha },
+    openGraph: { type: "article", title: a.titulo, description: a.bajada, publishedTime: a.fecha, siteName: "wicode", locale: "es_MX" },
+    /* los borradores de muestra no se indexan hasta que Marketing mande el texto final (quitar `draft`) */
+    robots: a.draft ? { index: false, follow: true } : undefined,
   };
 }
 
@@ -110,6 +112,23 @@ async function Cuerpo({ params }: { params: Promise<{ slug: string }> }) {
           </aside>
 
           <article className="min-w-0 max-w-[860px]">
+            <script
+              type="application/ld+json"
+              dangerouslySetInnerHTML={{
+                __html: JSON.stringify({
+                  "@context": "https://schema.org",
+                  "@type": "BlogPosting",
+                  headline: a.titulo,
+                  description: a.bajada,
+                  datePublished: a.fecha,
+                  inLanguage: "es-MX",
+                  mainEntityOfPage: url,
+                  image: `${url}/opengraph-image`,
+                  author: autor ? { "@type": "Person", name: autor.nombre, url: `${siteUrl}/nosotros/${autor.slug}` } : undefined,
+                  publisher: { "@id": `${siteUrl}/#organizacion` },
+                }),
+              }}
+            />
             {/* ---- Encabezado ---- */}
             <header>
               <h1 className="font-display max-w-[18ch] text-[clamp(2.2rem,4.6vw,3.6rem)] leading-[1.04] font-medium tracking-[-0.035em] text-balance text-white">

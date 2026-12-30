@@ -1,7 +1,10 @@
 import type { Metadata } from "next";
 import LegalPage from "@/components/LegalPage";
 
-export const metadata: Metadata = { title: "Aviso de privacidad — wicode" };
+export const metadata: Metadata = {
+  title: "Aviso de privacidad — wicode",
+  description: "Cómo trata wicode (Desarrolladora JHJ, S.A.P.I. de C.V.) los datos que nos compartes en el sitio.",
+};
 
 export default function AvisoPage() {
   return (

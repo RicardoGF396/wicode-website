@@ -51,9 +51,20 @@ export default function Cierre() {
             ))}
           </nav>
           <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-white/55">
-            <a href={site.social.instagram} className="transition-colors hover:text-white">Instagram</a>
-            <a href={site.social.facebook} className="transition-colors hover:text-white">Facebook</a>
-            <a href={site.social.linkedin} className="transition-colors hover:text-white">LinkedIn</a>
+            {/* solo las redes que ya tienen enlace (lib/site.ts) */}
+            {(
+              [
+                ["Instagram", site.social.instagram],
+                ["Facebook", site.social.facebook],
+                ["LinkedIn", site.social.linkedin],
+              ] as const
+            )
+              .filter(([, href]) => href.startsWith("http"))
+              .map(([label, href]) => (
+                <a key={label} href={href} target="_blank" rel="noreferrer noopener" className="transition-colors hover:text-white">
+                  {label}
+                </a>
+              ))}
           </div>
         </div>
         <div className="mt-4 flex flex-col gap-2 text-xs text-white/35 md:flex-row md:items-center md:justify-between">
