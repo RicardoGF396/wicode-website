@@ -20,7 +20,20 @@ const GUION = [
 ] as const;
 
 type Fase = "escucha" | "procesa" | "responde";
-const DURACION: Record<Fase, number> = { escucha: 2600, procesa: 1500, responde: 3200 };
+const DURACION: Record<Fase, number> = { escucha: 3600, procesa: 2400, responde: 4600 };
+
+/* ruido suave (value noise): valores al azar en cada entero, unidos con una
+   curva, para que la "voz" suba y baje sin el vaivén mecánico de un seno */
+const azar = (n: number) => {
+  const x = Math.sin(n * 127.1 + 311.7) * 43758.5453;
+  return x - Math.floor(x);
+};
+const ruido = (t: number) => {
+  const i = Math.floor(t);
+  const f = t - i;
+  const k = f * f * (3 - 2 * f);
+  return azar(i) * (1 - k) + azar(i + 1) * k;
+};
 
 export default function IaTelefono({ recorte = "completo" }: { recorte?: "completo" | "inferior" }) {
   const [paso, setPaso] = useState(0); // par de mensajes (pregunta + respuesta)
@@ -49,22 +62,27 @@ export default function IaTelefono({ recorte = "completo" }: { recorte?: "comple
     return () => window.clearTimeout(t);
   }, []);
 
-  /* nivel de "voz": más vivo cuando habla el cliente, más parejo cuando responde */
+  /* nivel de "voz": sílabas (~2 por segundo) dentro de frases que van y
+     vienen, con pausas cortas, como alguien hablando con calma. El cliente
+     habla un poco más fuerte que la respuesta de wi. */
   const nivel = () => {
     const f = faseRef.current;
-    if (f === "procesa") return 0.25;
-    const s = Date.now() / 1000;
-    const onda = Math.abs(Math.sin(s * 5.3) * 0.6 + Math.sin(s * 8.9) * 0.4);
-    return f === "escucha" ? 0.25 + onda * 0.6 : 0.2 + onda * 0.35;
+    if (f === "procesa") return 0.12;
+    const s = (performance.now() - desde.current) / 1000;
+    const silabas = ruido(s * 2.2 + 7);
+    const frase = Math.min(1, Math.max(0, ruido(s * 0.45 + 3) * 1.6 - 0.25));
+    const entrada = Math.min(1, s / 0.8); // arranca suave al cambiar de turno
+    const voz = (0.35 + silabas * 0.65) * frase * entrada;
+    return (f === "escucha" ? 0.42 : 0.3) * voz;
   };
 
   /* "procesando": el brillo se junta en un haz que va y viene por el borde
      (la versión gratuita de voice-glow no trae `processing`; se arma con `motion`) */
   const movimiento = (): VoiceBeamMotion => {
     const meta = faseRef.current === "procesa" ? 1 : 0;
-    junta.current += (meta - junta.current) * 0.08;
+    junta.current += (meta - junta.current) * 0.035;
     const t = (performance.now() - desde.current) / 1000;
-    return { gather: junta.current, offset: Math.sin(t * 3.2) * 0.75, stretch: 0.3, heldLevel: 0.55 };
+    return { gather: junta.current, offset: Math.sin(t * 1.4) * 0.6, stretch: 0.25, heldLevel: 0.4 };
   };
 
   const pregunta = GUION[paso * 2];
@@ -73,7 +91,7 @@ export default function IaTelefono({ recorte = "completo" }: { recorte?: "comple
 
   const telefono = (
     <div className="w-[236px] shrink-0 rounded-[44px] border border-white/[0.14] bg-[#151514] p-[7px] shadow-[0_30px_80px_-20px_rgba(0,0,0,0.8)]">
-      <VoiceBeam type="mobile" level={nivel} motion={movimiento} colorVariant="ocean" theme="dark" strength={0.9}>
+      <VoiceBeam type="mobile" level={nivel} motion={movimiento} colorVariant="ocean" theme="dark" strength={0.85} attack={0.55} release={1.4} flow={18}>
         <div className="relative flex h-[470px] flex-col overflow-hidden rounded-[37px] bg-[#0a0a09]">
           {/* isla */}
           <div className="mx-auto mt-2.5 h-[22px] w-[76px] rounded-full bg-black" />
