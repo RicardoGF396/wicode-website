@@ -1,12 +1,12 @@
 import type { Metadata } from "next";
 import Navbar from "@/components/Navbar";
-import Prompt from "@/components/Prompt";
 import Consola from "@/components/Consola";
 import Aurora from "@/components/Aurora";
 import HeavyEffect from "@/components/HeavyEffect";
-import Beam from "@/components/Beam";
 import Cierre from "@/components/Cierre";
 import LazyVideo from "@/components/LazyVideo";
+import SoporteRelay from "@/components/SoporteRelay";
+import IaTelefono from "@/components/IaTelefono";
 import { ArrowIcon, CheckIcon, Container, Tag, btnGhost, btnPrimary } from "@/components/ui";
 import { SERVICIOS } from "@/lib/servicios";
 import { getCaso } from "@/lib/casos";
@@ -96,17 +96,12 @@ export default function ServiciosPage() {
                     />
                   ) : (
                     s.slug === "ia-para-empresas" ? (
-                      <Beam size="md" colorVariant="ocean" strength={0.7} theme="dark">
-                        <div className="rounded-[20px] border border-white/[0.08] bg-[#0e0e0d] p-5">
-                          <Prompt
-                            lines={["› leyendo factura_0431.pdf…", "› proveedor, total, fecha → sistema", "✓ capturada sin teclear"]}
-                            loop
-                          />
-                        </div>
-                      </Beam>
+                      <div className="rounded-[20px] border border-white/[0.08] bg-[#0e0e0d] py-8">
+                        <IaTelefono />
+                      </div>
                     ) : (
-                      <div className="rounded-[20px] border border-white/[0.08] bg-[#0e0e0d] p-5">
-                        <Prompt lines={["› ticket #2210 · error en pedidos", "› clasificado: error · 2 h", "✓ resuelto y notificado"]} loop />
+                      <div className="rounded-[20px] border border-white/[0.08] bg-[#0e0e0d] px-5 py-10">
+                        <SoporteRelay />
                       </div>
                     )
                   )}

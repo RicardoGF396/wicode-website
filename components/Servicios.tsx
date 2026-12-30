@@ -1,7 +1,7 @@
 import SectionHeader from "./SectionHeader";
 import CardStack from "./CardStack";
-import SoporteRing from "./SoporteRing";
-import WiOrbe from "./WiOrbe";
+import SoporteRelay from "./SoporteRelay";
+import IaTelefono from "./IaTelefono";
 import LazyVideo from "./LazyVideo";
 import { ArrowIcon, Card, Container } from "./ui";
 import { SERVICIOS } from "@/lib/servicios";
@@ -19,15 +19,14 @@ function Media({ slug, video }: { slug: string; video?: string }) {
       />
     );
   }
-  if (slug === "soporte") return <SoporteRing />;
-  if (slug === "ia-para-empresas") {
+  if (slug === "soporte") {
     return (
-      <div className="flex aspect-video w-full flex-col items-center justify-center gap-3">
-        <WiOrbe size={150} state="processing" />
-        <span className="shimmer-text text-sm font-medium">Facturas, pedidos y WhatsApp, sin capturar a mano</span>
+      <div className="flex aspect-video w-full items-center justify-center">
+        <SoporteRelay width={330} />
       </div>
     );
   }
+  if (slug === "ia-para-empresas") return <IaTelefono recorte="inferior" />;
   return null;
 }
 

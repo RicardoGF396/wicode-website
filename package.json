@@ -18,6 +18,7 @@
     "next": "16.4.6",
     "react": "19.3.0",
     "react-dom": "19.3.0",
+    "voice-glow": "^0.5.0",
     "voice-ring": "^0.2.0"
   },
   "devDependencies": {
